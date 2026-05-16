@@ -1,24 +1,66 @@
 package models
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
-// Trajectory 轨迹元数据
+// SportType 运动类型枚举
+type SportType string
+
+const (
+	SportTypeRunning SportType = "RUNNING"
+	SportTypeCycling SportType = "CYCLING"
+	SportTypeWalking SportType = "WALKING"
+	SportTypeHiking  SportType = "HIKING"
+	SportTypeDriving SportType = "DRIVING"
+	SportTypeOther   SportType = "OTHER"
+)
+
+// TrajectoryStatus 轨迹处理状态
+type TrajectoryStatus string
+
+const (
+	TrajectoryRaw       TrajectoryStatus = "raw"
+	TrajectoryProcessing TrajectoryStatus = "processing"
+	TrajectoryProcessed  TrajectoryStatus = "processed"
+	TrajectoryCompleted  TrajectoryStatus = "completed"
+	TrajectoryFailed     TrajectoryStatus = "failed"
+)
+
+// Trajectory 轨迹主表模型，对齐 init.sql trajectories 表
 type Trajectory struct {
-	ID        string    `json:"id" db:"id"`
-	UserID    string    `json:"userId" db:"user_id"`
-	JourneyID string    `json:"journeyId" db:"journey_id"`
-	CreatedAt time.Time `json:"createdAt" db:"created_at"`
+	ID              string             `json:"id" db:"id"`
+	UserID          string             `json:"userId" db:"user_id"`
+	JourneyID       *string            `json:"journeyId,omitempty" db:"journey_id"`
+	Title           string             `json:"title" db:"title"`
+	Description     *string            `json:"description,omitempty" db:"description"`
+	StartTime       time.Time          `json:"startTime" db:"start_time"`
+	EndTime         *time.Time         `json:"endTime,omitempty" db:"end_time"`
+	DistanceKm      *float64           `json:"distanceKm,omitempty" db:"distance_km"`
+	DurationMinutes *int               `json:"durationMinutes,omitempty" db:"duration_minutes"`
+	Status          TrajectoryStatus   `json:"status" db:"status"`
+	SportType       SportType          `json:"sportType" db:"sport_type"`
+	IsBackground    bool               `json:"isBackground" db:"is_background"`
+	DeviceInfo      *json.RawMessage   `json:"deviceInfo,omitempty" db:"device_info"`
+	CreatedAt       time.Time          `json:"createdAt" db:"created_at"`
+	UpdatedAt       time.Time          `json:"updatedAt" db:"updated_at"`
 }
 
-// TrajectoryPoint 轨迹点（GPS 坐标 + 传感器数据）
+// TrajectoryPoint 轨迹点模型，对齐 init.sql trajectory_points 表
 type TrajectoryPoint struct {
-	Timestamp time.Time `json:"time"`
-	Lat       float64   `json:"lat"`
-	Lon       float64   `json:"lon"`
-	Accuracy  *float64  `json:"accuracy,omitempty"`
-	Speed     *float64  `json:"speed,omitempty"`
-	Bearing   *float64  `json:"bearing,omitempty"`
-	Altitude  *float64  `json:"altitude,omitempty"`
+	ID           string    `json:"id" db:"id"`
+	TrajectoryID string    `json:"trajectoryId" db:"trajectory_id"`
+	Latitude     float64   `json:"lat" db:"latitude"`
+	Longitude    float64   `json:"lon" db:"longitude"`
+	Altitude     *float64  `json:"altitude,omitempty" db:"altitude"`
+	Speed        *float64  `json:"speed,omitempty" db:"speed"`
+	Accuracy     *float64  `json:"accuracy,omitempty" db:"accuracy"`
+	Bearing      *float64  `json:"bearing,omitempty" db:"bearing"`
+	Timestamp    time.Time `json:"timestamp" db:"timestamp"`
+	BatchID      *string   `json:"batchId,omitempty" db:"batch_id"`
+	UploadedAt   time.Time `json:"uploadedAt" db:"uploaded_at"`
+	CreatedAt    time.Time `json:"createdAt" db:"created_at"`
 }
 
 // TrajectoryStats 轨迹统计结果

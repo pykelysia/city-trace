@@ -12,6 +12,7 @@ type Config struct {
 	Auth          AuthConfig          `mapstructure:"auth"`
 	Storage       StorageConfig       `mapstructure:"storage"`
 	AI            AIConfig            `mapstructure:"ai"`
+	GeoCalculator GeoCalculatorConfig `mapstructure:"geo_calculator"`
 	Geocoding     GeocodingConfig     `mapstructure:"geocoding"`
 	Weather       WeatherConfig       `mapstructure:"weather"`
 	Monitoring    MonitoringConfig    `mapstructure:"monitoring"`
@@ -86,6 +87,12 @@ type AIConfig struct {
 	TimeoutSeconds int    `mapstructure:"timeout_seconds"`
 	MaxRetries     int    `mapstructure:"max_retries"`
 	FallbackURL    string `mapstructure:"fallback_url"`
+}
+
+// GeoCalculatorConfig 地理计算（距离、方位等）配置
+type GeoCalculatorConfig struct {
+	EarthRadiusKm   float64 `mapstructure:"earth_radius_km"`
+	DefaultSearchKm float64 `mapstructure:"default_search_radius_km"`
 }
 
 // GeocodingConfig 地理编码（高德/百度地图）API 配置

@@ -6,7 +6,7 @@ import "time"
 
 // User 用户 DB 模型，- 标签防止密码哈希被序列化
 type User struct {
-	ID           string    `json:"userId" db:"user_id"`
+	ID           string    `json:"userId" db:"id"`
 	Account      string    `json:"account" db:"account"`
 	Username     string    `json:"username" db:"username"`
 	PasswordHash string    `json:"-" db:"password_hash"`

@@ -122,7 +122,10 @@ func setDefaults() {
 	viper.SetDefault("ai.timeout_seconds", 30)
 	viper.SetDefault("ai.max_retries", 3)
 
-	viper.SetDefault("geocaching.cache_ttl_minutes", 60)
+	viper.SetDefault("geocoding.cache_ttl_minutes", 60)
+	viper.SetDefault("geo_calculator.earth_radius_km", 6371.0)
+	viper.SetDefault("geo_calculator.default_search_radius_km", 5.0)
+
 	viper.SetDefault("weather.cache_ttl_minutes", 30)
 
 	viper.SetDefault("monitoring.log_level", "info")

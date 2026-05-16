@@ -2,13 +2,13 @@ package models
 
 import "time"
 
-// Folder 文件夹 DB 模型（OpenAPI 中字段为 title，按设计变更改为 name）
+// Folder 文件夹 DB 模型
 type Folder struct {
-	ID          string    `json:"folderId" db:"folder_id"`
+	ID          string    `json:"folderId" db:"id"`
 	UserID      string    `json:"-" db:"user_id"`
 	Name        string    `json:"title" db:"name"`
 	Description *string   `json:"description,omitempty" db:"description"`
-	CreateTime  time.Time `json:"createTime" db:"create_time"`
+	CreatedAt   time.Time `json:"createTime" db:"created_at"`
 	UpdatedAt   time.Time `json:"updatedAt" db:"updated_at"`
 }
 
@@ -50,6 +50,6 @@ func (f *Folder) ToInfo() FolderInfo {
 		FolderID:    f.ID,
 		Name:        f.Name,
 		Description: f.Description,
-		CreateTime:  f.CreateTime,
+		CreateTime:  f.CreatedAt,
 	}
 }
