@@ -1,0 +1,87 @@
+// Package main CityTrace 后端服务入口
+//
+// 启动流程：
+//  1. 加载配置（config/{env}.yaml）
+//  2. 初始化 PostgreSQL 连接池
+//  3. 初始化 Redis 连接池
+//  4. 构建 Gin 路由（含中间件链）
+//  5. 启动 HTTP 服务器
+//  6. 监听 SIGINT/SIGTERM 实现优雅关闭
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"city-trace/internal/api/v1/routes"
+	"city-trace/internal/infrastructure/cache"
+	"city-trace/internal/infrastructure/database"
+	"city-trace/pkg/config"
+)
+
+func main() {
+	cfg, err := config.LoadConfig(getEnvOrDefault("ENV", "dev"))
+	if err != nil {
+		log.Fatalf("Failed to load config: %v", err)
+	}
+
+	db, err := database.NewPostgresDB(&cfg.Database)
+	if err != nil {
+		log.Fatalf("Failed to connect to database: %v", err)
+	}
+	defer db.Close()
+
+	redisClient, err := cache.NewRedisClient(&cfg.Redis)
+	if err != nil {
+		log.Fatalf("Failed to connect to Redis: %v", err)
+	}
+	defer redisClient.Close()
+
+	router := routes.SetupRouter(db, redisClient, cfg)
+
+	readTimeout, _ := time.ParseDuration(cfg.Server.ReadTimeout)
+	writeTimeout, _ := time.ParseDuration(cfg.Server.WriteTimeout)
+
+	srv := &http.Server{
+		Addr:         fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port),
+		Handler:      router,
+		ReadTimeout:  readTimeout,
+		WriteTimeout: writeTimeout,
+	}
+
+	go func() {
+		log.Printf("Starting server on %s:%d", cfg.Server.Host, cfg.Server.Port)
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatalf("Failed to start server: %v", err)
+		}
+	}()
+
+	// 等待中断信号
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	log.Println("Shutting down server...")
+
+	shutdownTimeout, _ := time.ParseDuration(cfg.Server.ShutdownTimeout)
+	ctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+	defer cancel()
+
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Fatalf("Server forced to shutdown: %v", err)
+	}
+
+	log.Println("Server exited")
+}
+
+func getEnvOrDefault(key, defaultValue string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	return defaultValue
+}

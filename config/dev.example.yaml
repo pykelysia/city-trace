@@ -1,0 +1,75 @@
+server:
+  host: "0.0.0.0"
+  port: 8080
+  env: "dev"
+  read_timeout: "30s"
+  write_timeout: "30s"
+  shutdown_timeout: "30s"
+
+database:
+  host: "localhost"
+  port: 5432
+  user: "postgres"
+  password: "${DB_PASSWORD:postgres}"
+  name: "city_trace"
+  sslmode: "disable"
+  max_open_conns: 25
+  max_idle_conns: 5
+  conn_max_lifetime_minutes: 30
+
+redis:
+  addr: "localhost:6379"
+  password: "${REDIS_PASSWORD:}"
+  db: 0
+  pool_size: 10
+  min_idle_conns: 2
+
+auth:
+  jwt_secret: "${JWT_SECRET:citytrace-dev-jwt-secret-key-min-32-chars!!}"
+  refresh_secret: "${REFRESH_SECRET:citytrace-dev-refresh-secret-key-min-32-chars!}"
+  token_ttl_hours: 2
+  refresh_ttl_days: 7
+  bcrypt_cost: 12
+
+storage:
+  type: "local"
+  endpoint: ""
+  bucket: "citytrace"
+  access_key: "${OSS_ACCESS_KEY:}"
+  secret_key: "${OSS_SECRET_KEY:}"
+  use_ssl: false
+  region: ""
+  domain: ""
+  max_file_size_mb: 10
+
+ai:
+  endpoint: "${AI_ENDPOINT:localhost:50051}"
+  auth_token: "${AI_AUTH_TOKEN:}"
+  timeout_seconds: 30
+  max_retries: 3
+  fallback_url: ""
+
+geocoding:
+  provider: "gaode"
+  api_key: "${GAODE_API_KEY:}"
+  base_url: "https://restapi.amap.com/v3"
+  timeout_seconds: 5
+  cache_ttl_minutes: 60
+
+weather:
+  provider: "openweather"
+  api_key: "${OPENWEATHER_API_KEY:}"
+  base_url: "https://api.openweathermap.org/data/2.5"
+  timeout_seconds: 5
+  cache_ttl_minutes: 30
+
+monitoring:
+  log_level: "info"
+
+rate_limiting:
+  requests_per_minute: 100
+  window_duration: "1m"
+
+pagination:
+  default_page_size: 10
+  max_page_size: 1000
