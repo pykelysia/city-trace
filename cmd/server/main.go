@@ -19,9 +19,13 @@ import (
 	"syscall"
 	"time"
 
+	"city-trace/internal/api/v1/handlers"
 	"city-trace/internal/api/v1/routes"
 	"city-trace/internal/infrastructure/cache"
 	"city-trace/internal/infrastructure/database"
+	"city-trace/internal/infrastructure/storage"
+	"city-trace/internal/repository/postgres"
+	"city-trace/internal/service"
 	"city-trace/pkg/config"
 )
 
@@ -43,7 +47,25 @@ func main() {
 	}
 	defer redisClient.Close()
 
-	router := routes.SetupRouter(db, redisClient, cfg)
+	// 初始化存储客户端
+	storageClient, err := storage.NewStorageClient(&cfg.Storage)
+	if err != nil {
+		log.Fatalf("Failed to initialize storage client: %v", err)
+	}
+
+	// 初始化 Repository
+	userRepo := postgres.NewUserRepository(db)
+
+	// 初始化 Service
+	authService := service.NewAuthService(userRepo, storageClient, &cfg.Auth)
+
+	// 初始化 Handler
+	authHandler := handlers.NewAuthHandler(authService)
+
+	// 创建令牌解析函数（供中间件使用）
+	parseToken := routes.NewTokenParser(authService)
+
+	router := routes.SetupRouter(db, redisClient, cfg, authHandler, parseToken)
 
 	readTimeout, _ := time.ParseDuration(cfg.Server.ReadTimeout)
 	writeTimeout, _ := time.ParseDuration(cfg.Server.WriteTimeout)

@@ -9,6 +9,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"city-trace/internal/api/v1/handlers"
+	"city-trace/internal/api/v1/middleware"
 	"city-trace/internal/infrastructure/cache"
 	"city-trace/internal/infrastructure/database"
 	"city-trace/internal/infrastructure/monitoring"
@@ -16,7 +18,8 @@ import (
 )
 
 // SetupRouter 创建 Gin 引擎，挂载全局中间件和基础端点
-func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Config) *gin.Engine {
+func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Config,
+	authHandler *handlers.AuthHandler, parseToken middleware.TokenParser) *gin.Engine {
 	if cfg.Server.Env == "prod" {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -40,6 +43,10 @@ func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Co
 	router.GET("/metrics", monitoring.MetricsHandler()) // Prometheus 指标
 	router.GET("/health", healthCheckHandler)            // 存活检查
 	router.GET("/ready", readinessCheckHandler(db, redisClient)) // 就绪检查（含 DB/Redis）
+
+	// API v1 路由组
+	v1 := router.Group("/api/v1")
+	SetupAuthRoutes(v1, authHandler, parseToken)
 
 	return router
 }
