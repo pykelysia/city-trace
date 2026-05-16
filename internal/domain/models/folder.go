@@ -2,6 +2,9 @@ package models
 
 import "time"
 
+// DefaultFolderName 默认文件夹的内部名称，对用户不可见、不可删除
+const DefaultFolderName = "__default__"
+
 // Folder 文件夹 DB 模型
 type Folder struct {
 	ID          string    `json:"folderId" db:"id"`

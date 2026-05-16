@@ -17,21 +17,24 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
+	"math/rand"
 )
 
 // authService 实现 AuthService 接口
 type authService struct {
-	userRepo *postgres.UserRepository
-	storage  storage.StorageClient
-	cfg      *config.AuthConfig
+	userRepo   *postgres.UserRepository
+	folderRepo *postgres.FolderRepository
+	storage    storage.StorageClient
+	cfg        *config.AuthConfig
 }
 
 // NewAuthService 创建认证服务实例
-func NewAuthService(userRepo *postgres.UserRepository, storageClient storage.StorageClient, cfg *config.AuthConfig) AuthService {
+func NewAuthService(userRepo *postgres.UserRepository, folderRepo *postgres.FolderRepository, storageClient storage.StorageClient, cfg *config.AuthConfig) AuthService {
 	return &authService{
-		userRepo: userRepo,
-		storage:  storageClient,
-		cfg:      cfg,
+		userRepo:   userRepo,
+		folderRepo: folderRepo,
+		storage:    storageClient,
+		cfg:        cfg,
 	}
 }
 
@@ -67,6 +70,17 @@ func (s *authService) Register(ctx context.Context, req *models.RegisterRequest)
 	}
 
 	if err := s.userRepo.Create(ctx, user); err != nil {
+		return nil, &ServiceError{Code: 1003, Message: "Database error.", Err: err}
+	}
+
+	// 为新用户创建默认文件夹（对用户不可见）
+	now := time.Now()
+	defaultFolder := &models.Folder{
+		ID:     fmt.Sprintf("f_%d_%d", now.UnixMilli(), rand.Intn(1000)),
+		UserID: user.ID,
+		Name:   models.DefaultFolderName,
+	}
+	if err := s.folderRepo.Create(ctx, defaultFolder); err != nil {
 		return nil, &ServiceError{Code: 1003, Message: "Database error.", Err: err}
 	}
 

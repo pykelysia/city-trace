@@ -162,31 +162,5 @@ func (h *AuthHandler) CheckToken(c *gin.Context) {
 
 // handleError 统一将 ServiceError 转换为 HTTP 响应
 func (h *AuthHandler) handleError(c *gin.Context, err error) {
-	se, ok := err.(*service.ServiceError)
-	if !ok {
-		response.Error(c, http.StatusInternalServerError, response.ErrInternal, "Internal error.")
-		return
-	}
-
-	httpStatus := serviceErrorToHTTPStatus(se.Code)
-	response.Error(c, httpStatus, se.Code, se.Message)
-}
-
-// serviceErrorToHTTPStatus 将业务状态码映射到 HTTP 状态码
-func serviceErrorToHTTPStatus(code int) int {
-	switch {
-	case code >= 5001:
-		return http.StatusServiceUnavailable
-	case code >= 3000:
-		return http.StatusNotFound
-	case code >= 2000:
-		if code == 2004 {
-			return http.StatusBadRequest
-		}
-		return http.StatusUnauthorized
-	case code >= 1000:
-		return http.StatusInternalServerError
-	default:
-		return http.StatusInternalServerError
-	}
+	HandleServiceError(c, err)
 }

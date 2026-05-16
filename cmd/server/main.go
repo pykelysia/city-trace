@@ -55,17 +55,23 @@ func main() {
 
 	// 初始化 Repository
 	userRepo := postgres.NewUserRepository(db)
+	journeyRepo := postgres.NewJourneyRepository(db)
+	folderRepo := postgres.NewFolderRepository(db)
 
 	// 初始化 Service
-	authService := service.NewAuthService(userRepo, storageClient, &cfg.Auth)
+	authService := service.NewAuthService(userRepo, folderRepo, storageClient, &cfg.Auth)
+	journeyService := service.NewJourneyService(journeyRepo, folderRepo)
+	folderService := service.NewFolderService(folderRepo, journeyRepo)
 
 	// 初始化 Handler
 	authHandler := handlers.NewAuthHandler(authService)
+	journeyHandler := handlers.NewJourneyHandler(journeyService)
+	folderHandler := handlers.NewFolderHandler(folderService)
 
 	// 创建令牌解析函数（供中间件使用）
 	parseToken := routes.NewTokenParser(authService)
 
-	router := routes.SetupRouter(db, redisClient, cfg, authHandler, parseToken)
+	router := routes.SetupRouter(db, redisClient, cfg, authHandler, journeyHandler, folderHandler, parseToken)
 
 	readTimeout, _ := time.ParseDuration(cfg.Server.ReadTimeout)
 	writeTimeout, _ := time.ParseDuration(cfg.Server.WriteTimeout)
