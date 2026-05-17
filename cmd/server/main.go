@@ -25,6 +25,7 @@ import (
 	"city-trace/internal/infrastructure/database"
 	"city-trace/internal/infrastructure/storage"
 	"city-trace/internal/repository/postgres"
+	"city-trace/internal/repository/redis"
 	"city-trace/internal/service"
 	"city-trace/pkg/config"
 )
@@ -58,20 +59,25 @@ func main() {
 	journeyRepo := postgres.NewJourneyRepository(db)
 	folderRepo := postgres.NewFolderRepository(db)
 
+	// 初始化缓存
+	fileCache := redis.NewFileCache(redisClient)
+
 	// 初始化 Service
 	authService := service.NewAuthService(userRepo, folderRepo, storageClient, &cfg.Auth)
 	journeyService := service.NewJourneyService(journeyRepo, folderRepo)
 	folderService := service.NewFolderService(folderRepo, journeyRepo)
+	storageService := service.NewStorageService(fileCache, storageClient, &cfg.Storage)
 
 	// 初始化 Handler
 	authHandler := handlers.NewAuthHandler(authService)
 	journeyHandler := handlers.NewJourneyHandler(journeyService)
 	folderHandler := handlers.NewFolderHandler(folderService)
+	storageHandler := handlers.NewStorageHandler(storageService)
 
 	// 创建令牌解析函数（供中间件使用）
 	parseToken := routes.NewTokenParser(authService)
 
-	router := routes.SetupRouter(db, redisClient, cfg, authHandler, journeyHandler, folderHandler, parseToken)
+	router := routes.SetupRouter(db, redisClient, cfg, authHandler, journeyHandler, folderHandler, storageHandler, parseToken)
 
 	readTimeout, _ := time.ParseDuration(cfg.Server.ReadTimeout)
 	writeTimeout, _ := time.ParseDuration(cfg.Server.WriteTimeout)

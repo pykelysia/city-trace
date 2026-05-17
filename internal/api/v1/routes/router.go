@@ -20,7 +20,8 @@ import (
 // SetupRouter 创建 Gin 引擎，挂载全局中间件和基础端点
 func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Config,
 	authHandler *handlers.AuthHandler, journeyHandler *handlers.JourneyHandler,
-	folderHandler *handlers.FolderHandler, parseToken middleware.TokenParser) *gin.Engine {
+	folderHandler *handlers.FolderHandler, storageHandler *handlers.StorageHandler,
+	parseToken middleware.TokenParser) *gin.Engine {
 	if cfg.Server.Env == "prod" {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -49,6 +50,7 @@ func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Co
 	v1 := router.Group("/api/v1")
 	SetupAuthRoutes(v1, authHandler, parseToken)
 	SetupJourneyRoutes(v1, journeyHandler, folderHandler, parseToken)
+	SetupStorageRoutes(v1, storageHandler, parseToken)
 
 	return router
 }
