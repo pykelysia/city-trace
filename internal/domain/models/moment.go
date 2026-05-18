@@ -65,6 +65,30 @@ type UpdateMomentRequest struct {
 	Context  string `form:"context"`
 }
 
+// MediaURLString 安全获取媒体 URL，nil 时返回空串
+func (m *Moment) MediaURLString() string {
+	if m.MediaURL != nil {
+		return *m.MediaURL
+	}
+	return ""
+}
+
+// PoiNameString 安全获取地点名称，nil 时返回空串
+func (m *Moment) PoiNameString() string {
+	if m.PoiName != nil {
+		return *m.PoiName
+	}
+	return ""
+}
+
+// ContentTextString 安全获取文本内容，nil 时返回空串
+func (m *Moment) ContentTextString() string {
+	if m.ContentText != nil {
+		return *m.ContentText
+	}
+	return ""
+}
+
 func (m *Moment) ToInfo() MomentInfo {
 	info := MomentInfo{
 		MomentID:   m.ID,

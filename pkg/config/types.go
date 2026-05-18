@@ -80,8 +80,9 @@ type StorageConfig struct {
 	MaxFileSizeMB int    `mapstructure:"max_file_size_mb"`
 }
 
-// AIConfig gRPC AI 服务连接配置
+// AIConfig AI 服务连接配置
 type AIConfig struct {
+	Protocol       string `mapstructure:"protocol"`         // "grpc" 或 "http"（默认 http）
 	Endpoint       string `mapstructure:"endpoint"`
 	AuthToken      string `mapstructure:"auth_token"`
 	TimeoutSeconds int    `mapstructure:"timeout_seconds"`

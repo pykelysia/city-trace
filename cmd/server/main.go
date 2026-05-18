@@ -27,6 +27,7 @@ import (
 	"city-trace/internal/repository/postgres"
 	"city-trace/internal/repository/redis"
 	"city-trace/internal/service"
+	ai "city-trace/internal/service/ai"
 	"city-trace/pkg/config"
 )
 
@@ -58,26 +59,37 @@ func main() {
 	userRepo := postgres.NewUserRepository(db)
 	journeyRepo := postgres.NewJourneyRepository(db)
 	folderRepo := postgres.NewFolderRepository(db)
+	momentRepo := postgres.NewMomentRepository(db)
+	aiRepo := postgres.NewAIRepository(db)
 
 	// 初始化缓存
 	fileCache := redis.NewFileCache(redisClient)
+
+	// 初始化 AI 组件
+	aiBackend := ai.NewAIBackendClient(&cfg.AI)
+	aiQueue := ai.NewTaskQueue(redisClient.Client, &cfg.AIQueue, aiBackend)
+	aiQueue.StartConsumer()
 
 	// 初始化 Service
 	authService := service.NewAuthService(userRepo, folderRepo, storageClient, &cfg.Auth)
 	journeyService := service.NewJourneyService(journeyRepo, folderRepo)
 	folderService := service.NewFolderService(folderRepo, journeyRepo)
 	storageService := service.NewStorageService(fileCache, storageClient, &cfg.Storage)
+	momentService := service.NewMomentService(momentRepo, journeyRepo, storageService)
+	aiService := service.NewAIService(aiRepo, journeyRepo, momentRepo, aiBackend, aiQueue)
 
 	// 初始化 Handler
 	authHandler := handlers.NewAuthHandler(authService)
 	journeyHandler := handlers.NewJourneyHandler(journeyService)
 	folderHandler := handlers.NewFolderHandler(folderService)
 	storageHandler := handlers.NewStorageHandler(storageService)
+	momentHandler := handlers.NewMomentHandler(momentService)
+	aiHandler := handlers.NewAIHandler(aiService)
 
 	// 创建令牌解析函数（供中间件使用）
 	parseToken := routes.NewTokenParser(authService)
 
-	router := routes.SetupRouter(db, redisClient, cfg, authHandler, journeyHandler, folderHandler, storageHandler, parseToken)
+	router := routes.SetupRouter(db, redisClient, cfg, authHandler, journeyHandler, folderHandler, storageHandler, momentHandler, aiHandler, parseToken)
 
 	readTimeout, _ := time.ParseDuration(cfg.Server.ReadTimeout)
 	writeTimeout, _ := time.ParseDuration(cfg.Server.WriteTimeout)

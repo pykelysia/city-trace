@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package citytrace;
+
+// CityTrace AI 分析服务
+service CityTraceAI {
+  // [Fast] 视觉流：上传图片URL，返回 标签 和 描述
+  rpc ProcessImage (ImageRequest) returns (ImageResponse);
+
+  // [Fast] 听觉流：上传音频URL，返回 文字 和 情感
+  rpc ProcessAudio (AudioRequest) returns (AudioResponse);
+
+  // [Slow] 游记生成流：上传一堆素材，返回一篇排版好的文章
+  rpc GenerateStory (StoryRequest) returns (StoryResponse);
+
+  // [Slow] 游记生成流 - 流式版本：逐 token 返回正文内容
+  rpc GenerateStoryStream (StoryRequest) returns (stream StoryStreamResponse);
+}
+
+// --- 请求与响应定义 ---
+
+message ImageRequest {
+  string image_url = 1; // OSS URL
+  string location_name = 2; // POI 信息
+}
+
+message ImageResponse {
+  string description = 1;
+  repeated string refined_tags = 2; // AI 润色后的标签
+  string ocr_content = 3; // 识别出的图中文字
+}
+
+message AudioRequest {
+  string audio_url = 1; // OSS URL
+}
+
+message AudioResponse {
+  string transcript = 1; // 转写文本
+  string sentiment = 2; // positive/neutral/negative
+  repeated string keywords = 3; // 音频关键词
+}
+
+// 对应 MomentInput 模型
+message Moment {
+  string type = 1; // image/audio/text/location
+  string timestamp = 2; // ISO 格式或 Unix 时间戳，Python 解析
+  string location_name = 3;
+
+  string content_text = 4; // 文本内容或音频解析内容
+  string image_url = 5;
+  string image_desc = 6; // 图片描述，如果没传，考虑使用视觉流补全（未来特性）
+}
+
+message StoryRequest {
+  repeated Moment moments = 1;
+  string style = 2; // command/moments/diary/custom
+  string custom_prompt = 3; // 仅当 style=custom 时有效
+}
+
+message StoryResponse {
+  string title = 1;
+  string body = 2;
+  repeated string hashtags = 3;
+}
+
+// --- 流式响应相关 ---
+
+enum StoryChunkType {
+  BODY_TOKEN = 0;    // 逐 token 的正文片段
+  METADATA = 1;      // title + hashtags（发送一次）
+  COMPLETE = 2;      // 最终标记 + 完整正文
+}
+
+message StoryStreamResponse {
+  StoryChunkType chunk_type = 1;
+  string title = 2;             // METADATA / COMPLETE 时填充
+  string body_token = 3;        // BODY_TOKEN 时的单 token
+  string body = 4;              // COMPLETE 时的完整正文
+  repeated string hashtags = 5; // METADATA / COMPLETE 时填充
+}

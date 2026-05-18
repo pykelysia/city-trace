@@ -21,6 +21,7 @@ import (
 func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Config,
 	authHandler *handlers.AuthHandler, journeyHandler *handlers.JourneyHandler,
 	folderHandler *handlers.FolderHandler, storageHandler *handlers.StorageHandler,
+	momentHandler *handlers.MomentHandler, aiHandler *handlers.AIHandler,
 	parseToken middleware.TokenParser) *gin.Engine {
 	if cfg.Server.Env == "prod" {
 		gin.SetMode(gin.ReleaseMode)
@@ -51,6 +52,8 @@ func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Co
 	SetupAuthRoutes(v1, authHandler, parseToken)
 	SetupJourneyRoutes(v1, journeyHandler, folderHandler, parseToken)
 	SetupStorageRoutes(v1, storageHandler, parseToken)
+	SetupMomentRoutes(v1, momentHandler, parseToken)
+	SetupAIRoutes(v1, aiHandler, parseToken)
 
 	return router
 }
