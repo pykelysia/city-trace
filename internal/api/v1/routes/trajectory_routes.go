@@ -45,5 +45,26 @@ func SetupTrajectoryRoutes(router *gin.RouterGroup, handler *handlers.Trajectory
 		legacy.DELETE("/:trajectory_id", handler.Delete)
 		legacy.POST("/:trajectory_id/points", handler.AddPoint)
 		legacy.GET("/:trajectory_id/points", handler.GetPoints)
+		legacy.GET("/:trajectory_id/points", handler.GetPoints)
+	}
+}
+
+// SetupJourneyTrajectoryRoutes 基于行程 ID 的兼容路由 journeys (复数)
+func SetupJourneyTrajectoryRoutes(router *gin.RouterGroup, handler *handlers.TrajectoryHandler, parseToken middleware.TokenParser) {
+	authMW := middleware.AuthRequired(parseToken)
+	byJourney := router.Group("/journeys/:journey_id/trajectory")
+	byJourney.Use(authMW)
+	{
+		byJourney.POST("", handler.CreateByJourney)
+		byJourney.GET("", handler.ListByJourney)
+		byJourney.PUT("/process", handler.ProcessByJourney)
+		byJourney.GET("/stats", handler.StatsByJourney)
+		byJourney.DELETE("", handler.DeleteByJourney)
+	}
+
+	pointByJourney := router.Group("/journey/:journey_id")
+	pointByJourney.Use(authMW)
+	{
+		pointByJourney.POST("/points", handler.UploadPointsByJourney)
 	}
 }

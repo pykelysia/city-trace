@@ -65,6 +65,7 @@ func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Co
 	SetupGeoContextRoutes(v1, geoContextHandler)
 	SetupWebSocketRoutes(v1, wsHandler)
 	SetupTrajectoryRoutes(v1, trajectoryHandler, parseToken)
+	SetupJourneyTrajectoryRoutes(v1, trajectoryHandler, parseToken)
 	SetupGeoHotspotRoutes(v1, geoHotspotHandler, parseToken)
 	SetupStoryRoutes(v1, storyHandler, parseToken)
 

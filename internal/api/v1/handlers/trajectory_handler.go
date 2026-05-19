@@ -320,6 +320,161 @@ func (h *TrajectoryHandler) GetStats(c *gin.Context) {
 	response.Success(c, resp)
 }
 
+// --- 基于行程 ID 的兼容路由 ---
+
+// CreateByJourney 通过行程创建轨迹 POST /api/v1/journeys/:journey_id/trajectory
+func (h *TrajectoryHandler) CreateByJourney(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	journeyID := c.Param("journey_id")
+
+	var req models.CreateTrajectoryRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "Invalid parameters.")
+		return
+	}
+
+	// 注入 journey_id
+	req.JourneyID = &journeyID
+
+	resp, err := h.trajectoryService.Create(c.Request.Context(), userID, &req)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Created(c, resp)
+}
+
+// ListByJourney 获取行程的轨迹列表 GET /api/v1/journeys/:journey_id/trajectory
+func (h *TrajectoryHandler) ListByJourney(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	journeyID := c.Param("journey_id")
+	page, _ := parseIntParam(c.DefaultQuery("page", "1"), 1)
+	size, _ := parseIntParam(c.DefaultQuery("size", "10"), 10)
+
+	resp, err := h.trajectoryService.ListByJourneyID(c.Request.Context(), userID, journeyID, page, size)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Success(c, resp)
+}
+
+// ProcessByJourney 处理行程的轨迹 PUT /api/v1/journeys/:journey_id/trajectory/process
+func (h *TrajectoryHandler) ProcessByJourney(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	journeyID := c.Param("journey_id")
+
+	trajList, err := h.trajectoryService.ListByJourneyID(c.Request.Context(), userID, journeyID, 1, 1)
+	if err != nil || len(trajList.List) == 0 {
+		response.Error(c, http.StatusNotFound, response.ErrTrajectoryNotFound, "Trajectory not found for this journey.")
+		return
+	}
+
+	resp, err := h.trajectoryService.ProcessTrajectory(c.Request.Context(), userID, trajList.List[0].ID)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Success(c, resp)
+}
+
+// StatsByJourney 获取行程的轨迹统计 GET /api/v1/journeys/:journey_id/trajectory/stats
+func (h *TrajectoryHandler) StatsByJourney(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	journeyID := c.Param("journey_id")
+
+	trajList, err := h.trajectoryService.ListByJourneyID(c.Request.Context(), userID, journeyID, 1, 1)
+	if err != nil || len(trajList.List) == 0 {
+		response.Error(c, http.StatusNotFound, response.ErrTrajectoryNotFound, "Trajectory not found for this journey.")
+		return
+	}
+
+	resp, err := h.trajectoryService.GetStats(c.Request.Context(), userID, trajList.List[0].ID)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Success(c, resp)
+}
+
+// DeleteByJourney 删除行程的轨迹 DELETE /api/v1/journeys/:journey_id/trajectory
+func (h *TrajectoryHandler) DeleteByJourney(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	journeyID := c.Param("journey_id")
+
+	trajList, err := h.trajectoryService.ListByJourneyID(c.Request.Context(), userID, journeyID, 1, 1)
+	if err != nil || len(trajList.List) == 0 {
+		response.Error(c, http.StatusNotFound, response.ErrTrajectoryNotFound, "Trajectory not found for this journey.")
+		return
+	}
+
+	if err := h.trajectoryService.Delete(c.Request.Context(), userID, trajList.List[0].ID); err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.NoContent(c)
+}
+
+// UploadPointsByJourney 通过行程批量上传轨迹点 POST /api/v1/journey/:journey_id/points
+func (h *TrajectoryHandler) UploadPointsByJourney(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	journeyID := c.Param("journey_id")
+
+	trajList, err := h.trajectoryService.ListByJourneyID(c.Request.Context(), userID, journeyID, 1, 1)
+	if err != nil || len(trajList.List) == 0 {
+		response.Error(c, http.StatusNotFound, response.ErrTrajectoryNotFound, "Trajectory not found for this journey.")
+		return
+	}
+
+	var req models.BatchUploadRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "Invalid parameters.")
+		return
+	}
+
+	if err := h.trajectoryService.BatchUpload(c.Request.Context(), userID, trajList.List[0].ID, &req); err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Created(c, gin.H{"message": "Points uploaded.", "count": len(req.Points)})
+}
+
 // ProcessTrajectory 处理轨迹 POST /api/v1/trajectories/:id/process
 func (h *TrajectoryHandler) ProcessTrajectory(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
