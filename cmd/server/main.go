@@ -28,6 +28,9 @@ import (
 	"city-trace/internal/repository/redis"
 	"city-trace/internal/service"
 	ai "city-trace/internal/service/ai"
+	geocodingclient "city-trace/internal/service/geocoding"
+	weatherclient "city-trace/internal/service/weather"
+	ws "city-trace/internal/websocket"
 	"city-trace/pkg/config"
 )
 
@@ -60,15 +63,25 @@ func main() {
 	journeyRepo := postgres.NewJourneyRepository(db)
 	folderRepo := postgres.NewFolderRepository(db)
 	momentRepo := postgres.NewMomentRepository(db)
+	storyRepo := postgres.NewStoryRepository(db)
+	storyMomentRepo := postgres.NewStoryMomentRepository(db)
 	aiRepo := postgres.NewAIRepository(db)
+	trajectoryRepo := postgres.NewTrajectoryRepository(db)
+	geoRepo := postgres.NewGeoRepository(db)
+	userBehaviorRepo := postgres.NewUserBehaviorRepository(db, nil)
 
 	// 初始化缓存
 	fileCache := redis.NewFileCache(redisClient)
+	geoCache := redis.NewGeoCache(redisClient)
+	geoCache.SetConfig(&cfg.Geocoding.CacheConfig)
 
 	// 初始化 AI 组件
 	aiBackend := ai.NewAIBackendClient(&cfg.AI)
 	aiQueue := ai.NewTaskQueue(redisClient.Client, &cfg.AIQueue, aiBackend)
 	aiQueue.StartConsumer()
+
+	geocodingClient := geocodingclient.NewClient(&cfg.Geocoding)
+	weatherClient := weatherclient.NewClient(&cfg.Weather)
 
 	// 初始化 Service
 	authService := service.NewAuthService(userRepo, folderRepo, storageClient, &cfg.Auth)
@@ -77,6 +90,14 @@ func main() {
 	storageService := service.NewStorageService(fileCache, storageClient, &cfg.Storage)
 	momentService := service.NewMomentService(momentRepo, journeyRepo, storageService)
 	aiService := service.NewAIService(aiRepo, journeyRepo, momentRepo, aiBackend, aiQueue)
+	contextService := service.NewContextService(geocodingClient, weatherClient, geoCache)
+	storyService := service.NewStoryService(storyRepo, storyMomentRepo, journeyRepo, momentRepo)
+	trajectoryService := service.NewTrajectoryService(trajectoryRepo, journeyRepo)
+	hotspotService := service.NewHotspotService(geoRepo, userBehaviorRepo, redisClient, nil)
+
+	// 初始化 WebSocket Hub
+	wsHub := ws.NewHub()
+	go wsHub.Run()
 
 	// 初始化 Handler
 	authHandler := handlers.NewAuthHandler(authService)
@@ -85,11 +106,16 @@ func main() {
 	storageHandler := handlers.NewStorageHandler(storageService)
 	momentHandler := handlers.NewMomentHandler(momentService)
 	aiHandler := handlers.NewAIHandler(aiService)
+	geoContextHandler := handlers.NewGeoContextHandler(contextService)
+	storyHandler := handlers.NewStoryHandler(storyService)
+	trajectoryHandler := handlers.NewTrajectoryHandler(trajectoryService)
+	geoHotspotHandler := handlers.NewGeoHotspotHandler(hotspotService)
 
 	// 创建令牌解析函数（供中间件使用）
 	parseToken := routes.NewTokenParser(authService)
+	wsHandler := handlers.NewWebSocketHandler(wsHub, parseToken)
 
-	router := routes.SetupRouter(db, redisClient, cfg, authHandler, journeyHandler, folderHandler, storageHandler, momentHandler, aiHandler, parseToken)
+	router := routes.SetupRouter(db, redisClient, cfg, authHandler, journeyHandler, folderHandler, storageHandler, momentHandler, aiHandler, geoContextHandler, wsHandler, trajectoryHandler, geoHotspotHandler, parseToken, storyHandler)
 
 	readTimeout, _ := time.ParseDuration(cfg.Server.ReadTimeout)
 	writeTimeout, _ := time.ParseDuration(cfg.Server.WriteTimeout)

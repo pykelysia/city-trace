@@ -22,7 +22,12 @@ func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Co
 	authHandler *handlers.AuthHandler, journeyHandler *handlers.JourneyHandler,
 	folderHandler *handlers.FolderHandler, storageHandler *handlers.StorageHandler,
 	momentHandler *handlers.MomentHandler, aiHandler *handlers.AIHandler,
-	parseToken middleware.TokenParser) *gin.Engine {
+	geoContextHandler *handlers.GeoContextHandler, wsHandler *handlers.WebSocketHandler,
+	trajectoryHandler *handlers.TrajectoryHandler,
+	geoHotspotHandler *handlers.GeoHotspotHandler,
+	parseToken middleware.TokenParser,
+	storyHandler *handlers.StoryHandler,
+) *gin.Engine {
 	if cfg.Server.Env == "prod" {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -32,15 +37,18 @@ func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Co
 		panic("failed to initialize logger: " + err.Error())
 	}
 
-	metrics := monitoring.NewMetrics()
+	metrics := monitoring.NewMetrics(&cfg.Monitoring)
+	rateLimiter := middleware.NewRateLimiter(redisClient, &cfg.RateLimit)
 
 	router := gin.New()
 
-	// 全局中间件链：日志 → 恢复 → 指标 → CORS
+	// 全局中间件链：日志 → 恢复 → 指标 → 安全 → CORS → 限流
 	router.Use(logger.GinLogger())
 	router.Use(logger.GinRecovery())
 	router.Use(metrics.Middleware())
+	router.Use(monitoring.SecurityMiddleware())
 	router.Use(corsMiddleware())
+	router.Use(rateLimiter.Middleware())
 
 	// 基础端点
 	router.GET("/metrics", monitoring.MetricsHandler()) // Prometheus 指标
@@ -54,6 +62,11 @@ func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Co
 	SetupStorageRoutes(v1, storageHandler, parseToken)
 	SetupMomentRoutes(v1, momentHandler, parseToken)
 	SetupAIRoutes(v1, aiHandler, parseToken)
+	SetupGeoContextRoutes(v1, geoContextHandler)
+	SetupWebSocketRoutes(v1, wsHandler)
+	SetupTrajectoryRoutes(v1, trajectoryHandler, parseToken)
+	SetupGeoHotspotRoutes(v1, geoHotspotHandler, parseToken)
+	SetupStoryRoutes(v1, storyHandler, parseToken)
 
 	return router
 }
