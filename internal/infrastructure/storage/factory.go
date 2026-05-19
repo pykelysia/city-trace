@@ -25,9 +25,9 @@ func NewStorageClient(cfg *config.StorageConfig) (StorageClient, error) {
 	case "local":
 		return NewLocalClient(cfg)
 	case "oss":
-		return nil, nil
+		return NewOSSClient(cfg)
 	case "minio", "s3":
-		return nil, nil
+		return NewMinIOClient(cfg)
 	default:
 		return NewLocalClient(cfg)
 	}
