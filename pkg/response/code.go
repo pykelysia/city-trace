@@ -21,6 +21,8 @@ const (
 	ErrJourneyOngoing    = 3004 // 已有进行中的行程
 	ErrJourneyEnded      = 3005 // 行程已结束
 	ErrFileUpload        = 3006 // 文件处理/上传失败
+	ErrStoryNotFound     = 3007 // 游记不存在
+	ErrTrajectoryNotFound = 3008 // 轨迹不存在
 	ErrGeoLocation       = 3051 // 地理/POI 信息获取失败
 	ErrNoWeather         = 3052 // 天气查询无结果
 	ErrAITimeout         = 5001 // AI 响应超时
@@ -49,6 +51,8 @@ var codeMessages = map[int]string{
 	ErrJourneyOngoing:   "已有进行中的行程。",
 	ErrJourneyEnded:     "行程已结束。",
 	ErrFileUpload:       "文件处理/上传失败。",
+	ErrStoryNotFound:    "游记不存在。",
+	ErrTrajectoryNotFound: "轨迹不存在。",
 	ErrGeoLocation:      "地理/POI 信息获取失败。",
 	ErrNoWeather:        "天气查询无结果。",
 	ErrAITimeout:        "AI 响应超时。",

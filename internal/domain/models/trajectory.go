@@ -72,3 +72,45 @@ type TrajectoryStats struct {
 	TotalPoints     int     `json:"totalPoints"`
 	StopCount       int     `json:"stopCount"`
 }
+
+// ===== Request / Response DTOs =====
+
+// CreateTrajectoryRequest 创建轨迹请求体
+type CreateTrajectoryRequest struct {
+	JourneyID    *string                `json:"journeyId"`
+	Title        string                 `json:"title"`
+	Description  *string                `json:"description"`
+	SportType    string                 `json:"sportType"`
+	IsBackground bool                   `json:"isBackground"`
+	DeviceInfo   map[string]interface{} `json:"deviceInfo"`
+}
+
+// BatchUploadPoint 批量上传的单个轨迹点
+type BatchUploadPoint struct {
+	Latitude  float64   `json:"lat" binding:"required"`
+	Longitude float64   `json:"lon" binding:"required"`
+	Altitude  *float64  `json:"altitude,omitempty"`
+	Speed     *float64  `json:"speed,omitempty"`
+	Accuracy  *float64  `json:"accuracy,omitempty"`
+	Bearing   *float64  `json:"bearing,omitempty"`
+	Timestamp time.Time `json:"timestamp" binding:"required"`
+}
+
+// BatchUploadRequest 批量上传请求体
+type BatchUploadRequest struct {
+	Points []BatchUploadPoint `json:"points" binding:"required,min=1"`
+}
+
+// TrajectoryListResponse 轨迹列表分页响应
+type TrajectoryListResponse struct {
+	Total int64        `json:"total"`
+	Page  int          `json:"page"`
+	Size  int          `json:"size"`
+	List  []Trajectory `json:"list"`
+}
+
+// TrajectoryDetail 轨迹详情（含轨迹点）
+type TrajectoryDetail struct {
+	Trajectory
+	Points []TrajectoryPoint `json:"points,omitempty"`
+}

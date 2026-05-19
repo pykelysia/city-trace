@@ -35,6 +35,14 @@ type AuthResponse struct {
 	Token  string `json:"token"`
 }
 
+// LoginResponse 登录响应（含 refresh token 和用户信息）
+type LoginResponse struct {
+	Token        string      `json:"token"`
+	RefreshToken string      `json:"refresh_token"`
+	ExpiresIn    int         `json:"expires_in"`
+	User         UserProfile `json:"user"`
+}
+
 // UserProfile GET /user/profile 响应
 type UserProfile struct {
 	UserID   string  `json:"userId"`
