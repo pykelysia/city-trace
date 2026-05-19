@@ -96,6 +96,12 @@ type PlaceSearchListResponse struct {
 	List   []PlaceSearchResult `json:"list"`
 }
 
+// DistanceResult 距离计算结果
+type DistanceResult struct {
+	DistanceMeters float64 `json:"distanceMeters"`
+	DistanceKm     float64 `json:"distanceKm"`
+}
+
 // GeocodingService 地理编码/逆地理编码服务接口
 type GeocodingService interface {
 	// Geocode 地理编码：地址 → 经纬度
@@ -106,4 +112,6 @@ type GeocodingService interface {
 	Direction(ctx context.Context, origin, destination string) (*DirectionResult, error)
 	// PlaceSearch 地点搜索
 	PlaceSearch(ctx context.Context, keywords string, page, size int) (*PlaceSearchListResponse, error)
+	// CalculateDistance 计算两点间直线距离（Haversine）
+	CalculateDistance(ctx context.Context, lat1, lng1, lat2, lng2 float64) (*DistanceResult, error)
 }

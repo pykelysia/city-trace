@@ -371,6 +371,23 @@ func (c *Client) Direction(ctx context.Context, origin, destination string) (*se
 	}, nil
 }
 
+// CalculateDistance 计算两点间直线距离（Haversine 公式）
+func (c *Client) CalculateDistance(ctx context.Context, lat1, lng1, lat2, lng2 float64) (*service.DistanceResult, error) {
+	const R = 6371000.0
+	dLat := (lat2 - lat1) * math.Pi / 180
+	dLon := (lng2 - lng1) * math.Pi / 180
+	a := math.Sin(dLat/2)*math.Sin(dLat/2) +
+		math.Cos(lat1*math.Pi/180)*math.Cos(lat2*math.Pi/180)*
+			math.Sin(dLon/2)*math.Sin(dLon/2)
+	c2 := 2 * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
+	distance := R * c2
+
+	return &service.DistanceResult{
+		DistanceMeters: math.Round(distance*100) / 100,
+		DistanceKm:     math.Round(distance/10) / 100,
+	}, nil
+}
+
 // PlaceSearch 地点搜索
 func (c *Client) PlaceSearch(ctx context.Context, keywords string, page, size int) (*service.PlaceSearchListResponse, error) {
 	if page < 1 {

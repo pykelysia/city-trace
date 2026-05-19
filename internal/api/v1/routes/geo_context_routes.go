@@ -18,4 +18,5 @@ func SetupGeoContextRoutes(v1 *gin.RouterGroup, h *handlers.GeoContextHandler) {
 	v1.GET("/geocoding/reverse", h.ReverseGeocode)
 	v1.GET("/geocoding/direction", h.Direction)
 	v1.GET("/geocoding/place", h.PlaceSearch)
+	v1.GET("/geocoding/distance", h.CalculateDistance)
 }

@@ -246,6 +246,11 @@ func (s *ContextService) PlaceSearch(ctx context.Context, keywords string, page,
 	return result, nil
 }
 
+// CalculateDistance 计算两点间直线距离
+func (s *ContextService) CalculateDistance(ctx context.Context, lat1, lng1, lat2, lng2 float64) (*DistanceResult, error) {
+	return s.geocoding.CalculateDistance(ctx, lat1, lng1, lat2, lng2)
+}
+
 // parseCoord 解析坐标字符串为 float64
 func parseCoord(s string) float64 {
 	var v float64

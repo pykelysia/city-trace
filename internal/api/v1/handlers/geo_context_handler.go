@@ -3,6 +3,7 @@ package handlers
 import (
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -115,6 +116,26 @@ func (h *GeoContextHandler) Direction(c *gin.Context) {
 	result, err := h.ctxService.Direction(c.Request.Context(), origin, destination)
 	if err != nil {
 		HandleServiceError(c, service.NewGeoError(err))
+		return
+	}
+
+	response.Success(c, result)
+}
+
+// CalculateDistance GET /api/v1/geocoding/distance
+func (h *GeoContextHandler) CalculateDistance(c *gin.Context) {
+	lat1, _ := strconv.ParseFloat(c.Query("lat1"), 64)
+	lng1, _ := strconv.ParseFloat(c.Query("lng1"), 64)
+	lat2, _ := strconv.ParseFloat(c.Query("lat2"), 64)
+	lng2, _ := strconv.ParseFloat(c.Query("lng2"), 64)
+	if lat1 == 0 || lng1 == 0 || lat2 == 0 || lng2 == 0 {
+		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "lat1, lng1, lat2, lng2 are required.")
+		return
+	}
+
+	result, err := h.ctxService.CalculateDistance(c.Request.Context(), lat1, lng1, lat2, lng2)
+	if err != nil {
+		HandleServiceError(c, err)
 		return
 	}
 
