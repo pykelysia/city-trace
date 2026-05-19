@@ -16,6 +16,7 @@ func SetupAuthRoutes(router *gin.RouterGroup, authHandler *handlers.AuthHandler,
 	{
 		user.POST("/register", authHandler.Register)
 		user.POST("/login", authHandler.Login)
+		user.POST("/refresh", authHandler.RefreshToken)
 		user.GET("/profile", authMW, authHandler.GetProfile)
 		user.PUT("/profile", authMW, authHandler.UpdateProfile)
 		user.POST("/avatar/upload", authMW, authHandler.UploadAvatar)

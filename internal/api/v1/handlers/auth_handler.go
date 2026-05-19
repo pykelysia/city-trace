@@ -54,6 +54,25 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	response.Success(c, resp)
 }
 
+// RefreshToken 刷新令牌 POST /api/v1/user/refresh
+func (h *AuthHandler) RefreshToken(c *gin.Context) {
+	var req struct {
+		RefreshToken string `json:"refreshToken" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "refreshToken is required.")
+		return
+	}
+
+	resp, err := h.authService.RefreshToken(c.Request.Context(), req.RefreshToken)
+	if err != nil {
+		h.handleError(c, err)
+		return
+	}
+
+	response.Success(c, resp)
+}
+
 // GetProfile 获取用户信息 GET /api/v1/user/profile
 func (h *AuthHandler) GetProfile(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
