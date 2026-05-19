@@ -57,6 +57,9 @@ func (h *StorageHandler) Delete(c *gin.Context) {
 
 	fileID := c.Param("file_id")
 	if fileID == "" {
+		fileID = c.Param("id")
+	}
+	if fileID == "" {
 		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "File ID is required.")
 		return
 	}
@@ -78,6 +81,9 @@ func (h *StorageHandler) GetInfo(c *gin.Context) {
 	}
 
 	fileID := c.Param("file_id")
+	if fileID == "" {
+		fileID = c.Param("id")
+	}
 	if fileID == "" {
 		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "File ID is required.")
 		return
@@ -101,6 +107,9 @@ func (h *StorageHandler) GetURL(c *gin.Context) {
 	}
 
 	fileID := c.Param("file_id")
+	if fileID == "" {
+		fileID = c.Param("id")
+	}
 	if fileID == "" {
 		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "File ID is required.")
 		return

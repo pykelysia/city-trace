@@ -19,4 +19,10 @@ func SetupGeoContextRoutes(v1 *gin.RouterGroup, h *handlers.GeoContextHandler) {
 	v1.GET("/geocoding/direction", h.Direction)
 	v1.GET("/geocoding/place", h.PlaceSearch)
 	v1.GET("/geocoding/distance", h.CalculateDistance)
+
+	// 兼容路径别名（参考项目标准路径）
+	v1.GET("/geocoding/geocode", h.Geocode)
+	v1.GET("/geocoding/reverse-geocode", h.ReverseGeocode)
+	v1.GET("/geocoding/directions", h.Direction)
+	v1.GET("/geocoding/places", h.PlaceSearch)
 }

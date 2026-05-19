@@ -20,4 +20,14 @@ func SetupStorageRoutes(router *gin.RouterGroup, storageHandler *handlers.Storag
 		file.GET("/:file_id/url", storageHandler.GetURL)
 		file.GET("/list", storageHandler.ListFiles)
 	}
+
+	// 兼容路由 /api/v1/storage/...（参考项目路径）
+	storage := router.Group("/storage")
+	storage.Use(authMW)
+	{
+		storage.POST("/upload", storageHandler.Upload)
+		storage.DELETE("/:id", storageHandler.Delete)
+		storage.GET("/:id", storageHandler.GetInfo)
+		storage.GET("/:id/url", storageHandler.GetURL)
+	}
 }
