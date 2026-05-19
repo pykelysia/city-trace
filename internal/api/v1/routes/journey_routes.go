@@ -17,7 +17,9 @@ func SetupJourneyRoutes(router *gin.RouterGroup, journeyHandler *handlers.Journe
 		// 行程管理
 		journey.POST("", journeyHandler.Create)
 		journey.GET("/list", journeyHandler.GetList)
+		journey.GET("/active", journeyHandler.GetActive)
 		journey.GET("/:journey_id", journeyHandler.GetByID)
+		journey.GET("/:journey_id/detail", journeyHandler.GetDetail)
 		journey.PATCH("/:journey_id", journeyHandler.Update)
 		journey.PATCH("/:journey_id/end", journeyHandler.End)
 		journey.DELETE("/:journey_id", journeyHandler.Delete)

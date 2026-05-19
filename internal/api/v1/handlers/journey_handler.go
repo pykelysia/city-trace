@@ -146,6 +146,42 @@ func (h *JourneyHandler) End(c *gin.Context) {
 	response.Success(c, resp)
 }
 
+// GetActive 获取用户当前进行中的行程 GET /api/v1/journey/active
+func (h *JourneyHandler) GetActive(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	resp, err := h.journeyService.GetActive(c.Request.Context(), userID)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Success(c, resp)
+}
+
+// GetDetail 获取行程完整详情（含瞬间和轨迹） GET /api/v1/journey/:journey_id/detail
+func (h *JourneyHandler) GetDetail(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	journeyID := c.Param("journey_id")
+
+	resp, err := h.journeyService.GetDetail(c.Request.Context(), userID, journeyID)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Success(c, resp)
+}
+
 // Delete 删除行程 DELETE /api/v1/journey/:journey_id
 func (h *JourneyHandler) Delete(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)

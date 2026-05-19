@@ -85,7 +85,7 @@ func main() {
 
 	// 初始化 Service
 	authService := service.NewAuthService(userRepo, folderRepo, storageClient, &cfg.Auth)
-	journeyService := service.NewJourneyService(journeyRepo, folderRepo)
+	journeyService := service.NewJourneyService(journeyRepo, folderRepo, trajectoryRepo)
 	folderService := service.NewFolderService(folderRepo, journeyRepo)
 	storageService := service.NewStorageService(fileCache, storageClient, &cfg.Storage)
 	momentService := service.NewMomentService(momentRepo, journeyRepo, storageService)

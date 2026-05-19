@@ -10,6 +10,8 @@ import (
 type JourneyService interface {
 	Create(ctx context.Context, userID string, req *CreateJourneyRequest) (*models.JourneyInfo, error)
 	GetByID(ctx context.Context, userID, journeyID string) (*models.JourneyDetail, error)
+	GetActive(ctx context.Context, userID string) (*models.JourneyDetail, error)
+	GetDetail(ctx context.Context, userID, journeyID string) (*models.JourneyDetail, error)
 	GetList(ctx context.Context, userID string, req *JourneyListRequest) (*models.JourneyListResponse, error)
 	Update(ctx context.Context, userID, journeyID string, req *UpdateJourneyRequest) (*models.JourneyInfo, error)
 	End(ctx context.Context, userID, journeyID, description string) (*models.EndJourneyResponse, error)

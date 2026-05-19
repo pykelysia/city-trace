@@ -157,6 +157,17 @@ func (r *JourneyRepository) HasOngoingJourney(ctx context.Context, userID string
 	return exists, nil
 }
 
+// GetActiveByUserID 获取用户进行中的行程
+func (r *JourneyRepository) GetActiveByUserID(ctx context.Context, userID string) (*models.Journey, error) {
+	var j models.Journey
+	err := r.db.GetContext(ctx, &j,
+		"SELECT * FROM journeys WHERE user_id = $1 AND status = 'ongoing' ORDER BY created_at DESC LIMIT 1", userID)
+	if err != nil {
+		return nil, fmt.Errorf("get active journey: %w", err)
+	}
+	return &j, nil
+}
+
 // GetMomentIDsByJourneyID 获取行程关联的瞬间 ID 列表
 func (r *JourneyRepository) GetMomentIDsByJourneyID(ctx context.Context, journeyID string) ([]string, error) {
 	var ids []string

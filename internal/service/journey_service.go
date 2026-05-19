@@ -15,13 +15,14 @@ import (
 
 // journeyService 实现 JourneyService 接口
 type journeyService struct {
-	journeyRepo *postgres.JourneyRepository
-	folderRepo  *postgres.FolderRepository
+	journeyRepo    *postgres.JourneyRepository
+	folderRepo     *postgres.FolderRepository
+	trajectoryRepo *postgres.TrajectoryRepository
 }
 
 // NewJourneyService 创建行程服务实例
-func NewJourneyService(journeyRepo *postgres.JourneyRepository, folderRepo *postgres.FolderRepository) JourneyService {
-	return &journeyService{journeyRepo: journeyRepo, folderRepo: folderRepo}
+func NewJourneyService(journeyRepo *postgres.JourneyRepository, folderRepo *postgres.FolderRepository, trajectoryRepo *postgres.TrajectoryRepository) JourneyService {
+	return &journeyService{journeyRepo: journeyRepo, folderRepo: folderRepo, trajectoryRepo: trajectoryRepo}
 }
 
 // Create 创建新行程
@@ -106,7 +107,69 @@ func (s *journeyService) GetByID(ctx context.Context, userID, journeyID string) 
 	return detail, nil
 }
 
-// GetList 获取行程列表（分页 + 筛选 + 排序）
+// GetActive 获取用户当前进行中的行程
+func (s *journeyService) GetActive(ctx context.Context, userID string) (*models.JourneyDetail, error) {
+	journey, err := s.journeyRepo.GetActiveByUserID(ctx, userID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrJourneyNotFound, Message: "No active journey found."}
+	}
+
+	momentIDs, err := s.journeyRepo.GetMomentIDsByJourneyID(ctx, journey.ID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrDatabase, Message: "Database error.", Err: err}
+	}
+
+	trajectories, err := s.trajectoryRepo.GetListByJourneyID(ctx, journey.ID, 1, 50)
+	if err != nil {
+		trajectories = nil
+	}
+
+	trajIDs := make([]string, 0, len(trajectories))
+	for _, t := range trajectories {
+		trajIDs = append(trajIDs, t.ID)
+	}
+
+	detail := &models.JourneyDetail{
+		JourneyInfo:  journey.ToInfo(),
+		Moments:      momentIDs,
+		Trajectories: trajIDs,
+	}
+	return detail, nil
+}
+
+// GetDetail 获取行程完整详情（含瞬间和轨迹）
+func (s *journeyService) GetDetail(ctx context.Context, userID, journeyID string) (*models.JourneyDetail, error) {
+	journey, err := s.journeyRepo.GetByID(ctx, journeyID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrJourneyNotFound, Message: "Journey not found."}
+	}
+
+	if journey.UserID != userID {
+		return nil, &ServiceError{Code: response.ErrPermissionDenied, Message: "Permission denied."}
+	}
+
+	momentIDs, err := s.journeyRepo.GetMomentIDsByJourneyID(ctx, journeyID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrDatabase, Message: "Database error.", Err: err}
+	}
+
+	trajectories, err := s.trajectoryRepo.GetListByJourneyID(ctx, journeyID, 1, 50)
+	if err != nil {
+		trajectories = nil
+	}
+
+	trajIDs := make([]string, 0, len(trajectories))
+	for _, t := range trajectories {
+		trajIDs = append(trajIDs, t.ID)
+	}
+
+	detail := &models.JourneyDetail{
+		JourneyInfo:  journey.ToInfo(),
+		Moments:      momentIDs,
+		Trajectories: trajIDs,
+	}
+	return detail, nil
+}
 func (s *journeyService) GetList(ctx context.Context, userID string, req *JourneyListRequest) (*models.JourneyListResponse, error) {
 	page, size := validatePageParams(req.Page, req.Size)
 

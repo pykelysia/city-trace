@@ -43,10 +43,11 @@ type JourneyInfo struct {
 	FolderID    *string       `json:"folderId,omitempty"`
 }
 
-// JourneyDetail 行程详情（含关联瞬间 ID 列表）
+// JourneyDetail 行程详情（含关联瞬间 ID 列表和轨迹 ID 列表）
 type JourneyDetail struct {
 	JourneyInfo
-	Moments []string `json:"moments"`
+	Moments      []string `json:"moments"`
+	Trajectories []string `json:"trajectories,omitempty"`
 }
 
 // JourneyListResponse 行程列表分页响应
