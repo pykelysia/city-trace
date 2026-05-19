@@ -1,0 +1,141 @@
+server:
+  host: "0.0.0.0"
+  port: 8080
+  env: "prod"
+  read_timeout: "30s"
+  write_timeout: "30s"
+  shutdown_timeout: "30s"
+
+database:
+  host: "${DB_HOST:postgres}"
+  port: 5432
+  user: "${DB_USER:postgres}"
+  password: "${DB_PASSWORD:postgres}"
+  name: "${DB_NAME:city_trace}"
+  sslmode: "disable"
+  max_open_conns: 50
+  max_idle_conns: 10
+  conn_max_lifetime_minutes: 30
+
+redis:
+  addr: "${REDIS_ADDR:redis:6379}"
+  password: "${REDIS_PASSWORD:}"
+  db: 0
+  pool_size: 20
+  min_idle_conns: 5
+
+auth:
+  jwt_secret: "${JWT_SECRET}"
+  refresh_secret: "${REFRESH_SECRET}"
+  token_ttl_hours: 72
+  refresh_ttl_days: 7
+  bcrypt_cost: 12
+
+storage:
+  type: "${STORAGE_TYPE:local}"
+  endpoint: "${STORAGE_ENDPOINT:}"
+  bucket: "${STORAGE_BUCKET:citytrace}"
+  access_key: "${OSS_ACCESS_KEY:}"
+  secret_key: "${OSS_SECRET_KEY:}"
+  use_ssl: false
+  region: "${OSS_REGION:}"
+  domain: "${OSS_DOMAIN:}"
+  max_file_size_mb: 10
+
+ai:
+  protocol: "${AI_PROTOCOL:grpc}"
+  endpoint: "${AI_ENDPOINT:ai-service:50051}"
+  auth_token: "${AI_AUTH_TOKEN:}"
+  timeout_seconds: 30
+  max_retries: 3
+  fallback_url: ""
+
+geo_calculator:
+  earth_radius_km: 6371.0
+  default_search_radius_km: 5.0
+
+geocoding:
+  provider: "gaode"
+  api_key: "${GAODE_API_KEY:}"
+  base_url: "https://restapi.amap.com/v3"
+  timeout_seconds: 5
+  cache_ttl_minutes: 60
+  cache:
+    geocode_ttl: 60m
+    reverse_geocode_ttl: 60m
+    directions_ttl: 30m
+
+weather:
+  provider: "openweather"
+  api_key: "${OPENWEATHER_API_KEY:}"
+  base_url: "https://api.openweathermap.org/data/2.5"
+  timeout_seconds: 5
+  cache_ttl_minutes: 30
+
+monitoring:
+  log_level: "info"
+
+rate_limiting:
+  requests_per_minute: 200
+  window_duration: "1m"
+
+websocket:
+  read_buffer_size: 1024
+  write_buffer_size: 1024
+  cleanup_interval: "30s"
+  heartbeat_timeout: "60s"
+  heartbeat_interval: "30s"
+
+geo_hotspots:
+  default_radius_km: 5.0
+  max_results: 50
+  cache_ttl: "30m"
+  recommendation_weights:
+    distance: 0.4
+    popularity: 0.3
+    rating: 0.2
+    category: 0.1
+
+trajectory:
+  stop_detection:
+    min_duration: "5m"
+    max_radius_meters: 100
+  simplification:
+    douglas_peucker_epsilon: 0.0001
+  batch_upload:
+    max_batch_size: 1000
+    min_batch_size: 2
+    max_accuracy_meters: 50
+    max_speed_mps: 100
+    max_timestamp_age_days: 7
+    async_stats_update: true
+  processing:
+    kalman_filter_enabled: true
+    kalman_max_deviation_meters: 100
+    outlier_detection_enabled: true
+    max_angle_diff_degrees: 60
+    max_speed_diff_mps: 50
+    max_distance_ratio: 10
+
+ai_queue:
+  task_timeout: "5m"
+  retry_delay: "30s"
+  health_check_interval: "30s"
+  batch_size: 10
+
+user_behavior:
+  scoring:
+    base_score: 1.0
+    extended_score: 0.5
+    duration_threshold: "5m"
+  query_limits:
+    user_history_limit: 20
+    popular_hotspots_limit: 50
+    max_query_limit: 100
+
+features:
+  enable_story_moment_link: false
+
+pagination:
+  default_page_size: 10
+  max_page_size: 1000

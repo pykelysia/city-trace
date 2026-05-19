@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/spf13/viper"
 )
@@ -111,7 +112,7 @@ func setDefaults() {
 	viper.SetDefault("redis.pool_size", 10)
 	viper.SetDefault("redis.min_idle_conns", 2)
 
-	viper.SetDefault("auth.token_ttl_hours", 2)
+	viper.SetDefault("auth.token_ttl_hours", 72)
 	viper.SetDefault("auth.refresh_ttl_days", 7)
 	viper.SetDefault("auth.bcrypt_cost", 12)
 
@@ -123,6 +124,9 @@ func setDefaults() {
 	viper.SetDefault("ai.max_retries", 3)
 
 	viper.SetDefault("geocoding.cache_ttl_minutes", 60)
+	viper.SetDefault("geocoding.cache.geocode_ttl", 60*time.Minute)
+	viper.SetDefault("geocoding.cache.reverse_geocode_ttl", 60*time.Minute)
+	viper.SetDefault("geocoding.cache.directions_ttl", 30*time.Minute)
 	viper.SetDefault("geo_calculator.earth_radius_km", 6371.0)
 	viper.SetDefault("geo_calculator.default_search_radius_km", 5.0)
 
@@ -149,6 +153,36 @@ func setDefaults() {
 	viper.SetDefault("geo_hotspots.recommendation_weights.popularity", 0.3)
 	viper.SetDefault("geo_hotspots.recommendation_weights.rating", 0.2)
 	viper.SetDefault("geo_hotspots.recommendation_weights.category", 0.1)
+
+	viper.SetDefault("trajectory.stop_detection.min_duration", "5m")
+	viper.SetDefault("trajectory.stop_detection.max_radius_meters", 100.0)
+	viper.SetDefault("trajectory.simplification.douglas_peucker_epsilon", 0.0001)
+	viper.SetDefault("trajectory.batch_upload.max_batch_size", 1000)
+	viper.SetDefault("trajectory.batch_upload.min_batch_size", 2)
+	viper.SetDefault("trajectory.batch_upload.max_accuracy_meters", 50.0)
+	viper.SetDefault("trajectory.batch_upload.max_speed_mps", 100.0)
+	viper.SetDefault("trajectory.batch_upload.max_timestamp_age_days", 7)
+	viper.SetDefault("trajectory.batch_upload.async_stats_update", true)
+	viper.SetDefault("trajectory.processing.kalman_filter_enabled", true)
+	viper.SetDefault("trajectory.processing.kalman_max_deviation_meters", 100.0)
+	viper.SetDefault("trajectory.processing.outlier_detection_enabled", true)
+	viper.SetDefault("trajectory.processing.max_angle_diff_degrees", 60.0)
+	viper.SetDefault("trajectory.processing.max_speed_diff_mps", 50.0)
+	viper.SetDefault("trajectory.processing.max_distance_ratio", 10.0)
+
+	viper.SetDefault("ai_queue.task_timeout", "5m")
+	viper.SetDefault("ai_queue.retry_delay", "30s")
+	viper.SetDefault("ai_queue.health_check_interval", "30s")
+	viper.SetDefault("ai_queue.batch_size", 10)
+
+	viper.SetDefault("user_behavior.scoring.base_score", 1.0)
+	viper.SetDefault("user_behavior.scoring.extended_score", 0.5)
+	viper.SetDefault("user_behavior.scoring.duration_threshold", "5m")
+	viper.SetDefault("user_behavior.query_limits.user_history_limit", 20)
+	viper.SetDefault("user_behavior.query_limits.popular_hotspots_limit", 50)
+	viper.SetDefault("user_behavior.query_limits.max_query_limit", 100)
+
+	viper.SetDefault("features.enable_story_moment_link", false)
 }
 
 // validateConfig 校验必需配置项是否存在且合法
