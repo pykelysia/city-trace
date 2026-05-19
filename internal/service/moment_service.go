@@ -131,6 +131,49 @@ func (s *momentService) Create(ctx context.Context, userID string, req *CreateMo
 	return toMomentDetail(moment), nil
 }
 
+// GetListByJourney 获取行程的瞬间列表
+func (s *momentService) GetListByJourney(ctx context.Context, userID, journeyID string, page, size int) (*MomentListResponse, error) {
+	journey, err := s.journeyRepo.GetByID(ctx, journeyID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrJourneyNotFound, Message: "Journey not found."}
+	}
+	if journey.UserID != userID {
+		return nil, &ServiceError{Code: response.ErrPermissionDenied, Message: "Permission denied."}
+	}
+
+	total, err := s.momentRepo.CountByJourneyID(ctx, journeyID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrDatabase, Message: "Database error.", Err: err}
+	}
+
+	moments, err := s.momentRepo.GetByJourneyID(ctx, journeyID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrDatabase, Message: "Database error.", Err: err}
+	}
+
+	list := make([]*MomentDetail, 0, len(moments))
+	for i := range moments {
+		d := toMomentDetail(&moments[i])
+		list = append(list, d)
+	}
+
+	return &MomentListResponse{
+		Total: total,
+		Page:  page,
+		Size:  size,
+		List:  list,
+	}, nil
+}
+
+// GetPresignedURL 获取文件的预签名 URL
+func (s *momentService) GetPresignedURL(ctx context.Context, userID, fileID string) (string, error) {
+	url, err := s.storageService.GetURL(ctx, userID, fileID)
+	if err != nil {
+		return "", &ServiceError{Code: response.ErrFileUpload, Message: "File not found."}
+	}
+	return url, nil
+}
+
 // GetByID 获取瞬间详情
 func (s *momentService) GetByID(ctx context.Context, userID, momentID string) (*MomentDetail, error) {
 	moment, err := s.momentRepo.GetByID(ctx, momentID)

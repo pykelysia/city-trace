@@ -8,7 +8,7 @@ import (
 )
 
 // SetupJourneyRoutes 注册行程和文件夹相关路由
-func SetupJourneyRoutes(router *gin.RouterGroup, journeyHandler *handlers.JourneyHandler, folderHandler *handlers.FolderHandler, parseToken middleware.TokenParser) {
+func SetupJourneyRoutes(router *gin.RouterGroup, journeyHandler *handlers.JourneyHandler, folderHandler *handlers.FolderHandler, momentHandler *handlers.MomentHandler, parseToken middleware.TokenParser) {
 	authMW := middleware.AuthRequired(parseToken)
 
 	journey := router.Group("/journey")
@@ -20,6 +20,7 @@ func SetupJourneyRoutes(router *gin.RouterGroup, journeyHandler *handlers.Journe
 		journey.GET("/active", journeyHandler.GetActive)
 		journey.GET("/:journey_id", journeyHandler.GetByID)
 		journey.GET("/:journey_id/detail", journeyHandler.GetDetail)
+		journey.GET("/:journey_id/moments", momentHandler.GetListByJourney)
 		journey.PATCH("/:journey_id", journeyHandler.Update)
 		journey.PATCH("/:journey_id/end", journeyHandler.End)
 		journey.DELETE("/:journey_id", journeyHandler.Delete)

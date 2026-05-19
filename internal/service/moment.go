@@ -12,6 +12,8 @@ import (
 type MomentService interface {
 	Create(ctx context.Context, userID string, req *CreateMomentRequest) (*MomentDetail, error)
 	GetByID(ctx context.Context, userID, momentID string) (*MomentDetail, error)
+	GetListByJourney(ctx context.Context, userID, journeyID string, page, size int) (*MomentListResponse, error)
+	GetPresignedURL(ctx context.Context, userID, fileID string) (string, error)
 	Update(ctx context.Context, userID, momentID string, req *UpdateMomentRequest) (*MomentDetail, error)
 	Delete(ctx context.Context, userID, momentID string) error
 }
@@ -50,6 +52,14 @@ type MomentDetail struct {
 	Media            *string              `json:"media"`
 	MediaDescription *string              `json:"mediaDescription"`
 	Tags             []string             `json:"tags"`
+}
+
+// MomentListResponse 瞬间列表响应
+type MomentListResponse struct {
+	Total int64          `json:"total"`
+	Page  int            `json:"page"`
+	Size  int            `json:"size"`
+	List  []*MomentDetail `json:"list"`
 }
 
 // MomentLocationOutput 位置信息（OpenAPI 中 lat/lon 为 string）

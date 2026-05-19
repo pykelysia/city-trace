@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 
@@ -92,6 +93,57 @@ func (h *MomentHandler) Update(c *gin.Context) {
 	}
 
 	response.Success(c, resp)
+}
+
+// GetListByJourney 获取行程下的瞬间列表 GET /api/v1/journey/:journey_id/moments
+func (h *MomentHandler) GetListByJourney(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	journeyID := c.Param("journey_id")
+	if journeyID == "" {
+		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "Journey ID is required.")
+		return
+	}
+
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	size, _ := strconv.Atoi(c.DefaultQuery("size", "10"))
+
+	resp, err := h.momentService.GetListByJourney(c.Request.Context(), userID, journeyID, page, size)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Success(c, resp)
+}
+
+// GetPresignedURL 获取文件预签名 URL POST /api/v1/journey/moment/presigned-url
+func (h *MomentHandler) GetPresignedURL(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	var req struct {
+		FileID string `json:"fileId" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "File ID is required.")
+		return
+	}
+
+	url, err := h.momentService.GetPresignedURL(c.Request.Context(), userID, req.FileID)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Success(c, gin.H{"url": url})
 }
 
 // Delete 删除瞬间 DELETE /api/v1/journey/moment/:moment_id

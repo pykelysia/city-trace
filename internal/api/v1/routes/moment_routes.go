@@ -15,6 +15,7 @@ func SetupMomentRoutes(router *gin.RouterGroup, momentHandler *handlers.MomentHa
 	moment.Use(authMW)
 	{
 		moment.POST("", momentHandler.Create)
+		moment.POST("/presigned-url", momentHandler.GetPresignedURL)
 		moment.GET("/:moment_id", momentHandler.GetByID)
 		moment.PATCH("/:moment_id", momentHandler.Update)
 		moment.DELETE("/:moment_id", momentHandler.Delete)
