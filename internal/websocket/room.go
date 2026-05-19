@@ -7,12 +7,14 @@ import (
 
 // Room 聊天房间，管理房间内客户端
 type Room struct {
-	ID        string
-	Name      string
-	Type      string    // public / private / journey
-	CreatorID string
-	MaxUsers  int
-	CreatedAt time.Time
+	ID          string
+	Name        string
+	Type        string    // public / private / journey
+	CreatorID   string
+	JourneyID   string    // 关联行程 ID（journey 类型房间）
+	Description string    // 房间描述
+	MaxUsers    int
+	CreatedAt   time.Time
 
 	mu      sync.RWMutex
 	clients map[string]*Client

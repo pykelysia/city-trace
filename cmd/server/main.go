@@ -69,6 +69,7 @@ func main() {
 	trajectoryRepo := postgres.NewTrajectoryRepository(db)
 	geoRepo := postgres.NewGeoRepository(db)
 	userBehaviorRepo := postgres.NewUserBehaviorRepository(db, nil)
+	roomRepo := postgres.NewRoomRepository(db)
 
 	// 初始化缓存
 	fileCache := redis.NewFileCache(redisClient)
@@ -97,6 +98,7 @@ func main() {
 
 	// 初始化 WebSocket Hub
 	wsHub := ws.NewHub()
+	wsHub.SetRoomRepository(roomRepo)
 	go wsHub.Run()
 
 	// 初始化 Handler
@@ -114,6 +116,8 @@ func main() {
 	// 创建令牌解析函数（供中间件使用）
 	parseToken := routes.NewTokenParser(authService)
 	wsHandler := handlers.NewWebSocketHandler(wsHub, parseToken)
+	wsHandler.SetRoomRepository(roomRepo)
+	wsHandler.SetJourneyRepository(journeyRepo)
 
 	router := routes.SetupRouter(db, redisClient, cfg, authHandler, journeyHandler, folderHandler, storageHandler, momentHandler, aiHandler, geoContextHandler, wsHandler, trajectoryHandler, geoHotspotHandler, parseToken, storyHandler)
 

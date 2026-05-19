@@ -3,20 +3,29 @@
 package websocket
 
 import (
+	"context"
 	"log"
 	"sync"
 	"time"
+
+	"city-trace/internal/domain/models"
 )
+
+// RoomRepository 房间持久化接口
+type RoomRepository interface {
+	CreateRoom(ctx context.Context, room *models.Room) error
+}
 
 // Hub 中央消息管理器，管理所有房间和客户端连接
 type Hub struct {
-	mu              sync.RWMutex
-	rooms           map[string]*Room
-	clients         map[string]*Client // 全局客户端索引
-	register        chan *Client
-	unregister      chan *Client
-	broadcast       chan *Message
-	cleanupInterval time.Duration
+	mu               sync.RWMutex
+	rooms            map[string]*Room
+	clients          map[string]*Client // 全局客户端索引
+	register         chan *Client
+	unregister       chan *Client
+	broadcast        chan *Message
+	roomRepo         RoomRepository
+	cleanupInterval  time.Duration
 	heartbeatTimeout time.Duration
 }
 
@@ -107,23 +116,60 @@ func (h *Hub) cleanupInactiveClients() {
 	}
 }
 
+// SetRoomRepository 设置房间持久化仓库
+func (h *Hub) SetRoomRepository(repo RoomRepository) {
+	h.roomRepo = repo
+}
+
 // CreateRoom 创建新房间
-func (h *Hub) CreateRoom(id, name, roomType, creatorID string, maxUsers int) *Room {
+func (h *Hub) CreateRoom(id, name, roomType, creatorID, journeyID, description string, maxUsers int) *Room {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 
 	room := &Room{
-		ID:        id,
-		Name:      name,
-		Type:      roomType,
-		CreatorID: creatorID,
-		MaxUsers:  maxUsers,
-		CreatedAt: time.Now(),
-		clients:   make(map[string]*Client),
-		hub:       h,
+		ID:          id,
+		Name:        name,
+		Type:        roomType,
+		CreatorID:   creatorID,
+		JourneyID:   journeyID,
+		Description: description,
+		MaxUsers:    maxUsers,
+		CreatedAt:   time.Now(),
+		clients:     make(map[string]*Client),
+		hub:        h,
 	}
 	h.rooms[id] = room
+
+	// 持久化 private / journey 类型房间到数据库
+	if h.roomRepo != nil && (roomType == "private" || roomType == "journey") {
+		go func() {
+			jid := stringOrNil(journeyID)
+			desc := stringOrNil(description)
+			err := h.roomRepo.CreateRoom(context.Background(), &models.Room{
+				ID:          id,
+				Name:        name,
+				Type:        models.RoomType(roomType),
+				CreatorID:   creatorID,
+				JourneyID:   jid,
+				Description: desc,
+				MaxUsers:    maxUsers,
+				IsActive:    true,
+			})
+			if err != nil {
+				log.Printf("failed to persist room %s: %v", id, err)
+			}
+		}()
+	}
+
 	return room
+}
+
+// stringOrNil 返回 *string，空字符串返回 nil
+func stringOrNil(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
 }
 
 // GetRoom 获取房间
