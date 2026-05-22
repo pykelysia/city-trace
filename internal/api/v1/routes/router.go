@@ -18,7 +18,7 @@ import (
 )
 
 // SetupRouter 创建 Gin 引擎，挂载全局中间件和基础端点
-func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Config,
+func SetupRouter(logger *monitoring.Logger, db *database.DB, redisClient *cache.RedisClient, cfg *config.Config,
 	authHandler *handlers.AuthHandler, journeyHandler *handlers.JourneyHandler,
 	folderHandler *handlers.FolderHandler, storageHandler *handlers.StorageHandler,
 	momentHandler *handlers.MomentHandler, aiHandler *handlers.AIHandler,
@@ -32,17 +32,13 @@ func SetupRouter(db *database.DB, redisClient *cache.RedisClient, cfg *config.Co
 		gin.SetMode(gin.ReleaseMode)
 	}
 
-	logger, err := monitoring.NewLogger(&cfg.Monitoring)
-	if err != nil {
-		panic("failed to initialize logger: " + err.Error())
-	}
-
 	metrics := monitoring.NewMetrics(&cfg.Monitoring)
 	rateLimiter := middleware.NewRateLimiter(redisClient, &cfg.RateLimit)
 
 	router := gin.New()
 
-	// 全局中间件链：日志 → 恢复 → 指标 → 安全 → CORS → 限流
+	// 全局中间件链：TraceID → 日志 → 恢复 → 指标 → 安全 → CORS → 限流
+	router.Use(monitoring.TraceIDMiddleware())
 	router.Use(logger.GinLogger())
 	router.Use(logger.GinRecovery())
 	router.Use(metrics.Middleware())

@@ -1,8 +1,8 @@
 package websocket
 
 import (
+	"context"
 	"encoding/json"
-	"log"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -53,14 +53,14 @@ func (c *Client) ReadPump() {
 		_, message, err := c.Conn.ReadMessage()
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseNormalClosure) {
-				log.Printf("websocket read error: %v", err)
+				c.Hub.Logger().Error(context.Background(), "WebSocket read error", "user_id", c.UserID, "error", err)
 			}
 			break
 		}
 
 		var msg Message
 		if err := json.Unmarshal(message, &msg); err != nil {
-			log.Printf("websocket unmarshal error: %v", err)
+			c.Hub.Logger().Error(context.Background(), "WebSocket unmarshal error", "user_id", c.UserID, "error", err)
 			continue
 		}
 
@@ -132,12 +132,12 @@ func (c *Client) WritePump() {
 
 			data, err := json.Marshal(message)
 			if err != nil {
-				log.Printf("websocket marshal error: %v", err)
+				c.Hub.Logger().Error(context.Background(), "WebSocket marshal error", "user_id", c.UserID, "error", err)
 				continue
 			}
 
 			if err := c.Conn.WriteMessage(websocket.TextMessage, data); err != nil {
-				log.Printf("websocket write error: %v", err)
+				c.Hub.Logger().Error(context.Background(), "WebSocket write error", "user_id", c.UserID, "error", err)
 				return
 			}
 

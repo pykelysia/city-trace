@@ -43,12 +43,8 @@ storage:
   max_file_size_mb: 10
 
 ai:
-  protocol: "${AI_PROTOCOL:grpc}"
   endpoint: "${AI_ENDPOINT:ai-service:50051}"
   auth_token: "${AI_AUTH_TOKEN:}"
-  timeout_seconds: 30
-  max_retries: 3
-  fallback_url: ""
 
 geo_calculator:
   earth_radius_km: 6371.0
@@ -74,6 +70,7 @@ weather:
 
 monitoring:
   log_level: "info"
+  log_file: ""
 
 rate_limiting:
   requests_per_minute: 200

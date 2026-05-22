@@ -23,6 +23,7 @@ import (
 	"city-trace/internal/api/v1/routes"
 	"city-trace/internal/infrastructure/cache"
 	"city-trace/internal/infrastructure/database"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/infrastructure/storage"
 	"city-trace/internal/repository/postgres"
 	"city-trace/internal/repository/redis"
@@ -39,6 +40,8 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to load config: %v", err)
 	}
+
+	logger := monitoring.NewLogger(&cfg.Monitoring, cfg.Server.Env)
 
 	db, err := database.NewPostgresDB(&cfg.Database)
 	if err != nil {
@@ -78,48 +81,48 @@ func main() {
 
 	// 初始化 AI 组件
 	aiBackend := ai.NewAIBackendClient(&cfg.AI)
-	aiQueue := ai.NewTaskQueue(redisClient.Client, &cfg.AIQueue, aiBackend)
+	aiQueue := ai.NewTaskQueue(logger, redisClient.Client, &cfg.AIQueue, aiBackend)
 	aiQueue.StartConsumer()
 
 	geocodingClient := geocodingclient.NewClient(&cfg.Geocoding)
 	weatherClient := weatherclient.NewClient(&cfg.Weather)
 
 	// 初始化 Service
-	authService := service.NewAuthService(userRepo, folderRepo, storageClient, &cfg.Auth)
-	journeyService := service.NewJourneyService(journeyRepo, folderRepo, trajectoryRepo)
-	folderService := service.NewFolderService(folderRepo, journeyRepo)
-	storageService := service.NewStorageService(fileCache, storageClient, &cfg.Storage)
-	momentService := service.NewMomentService(momentRepo, journeyRepo, storageService)
-	aiService := service.NewAIService(aiRepo, journeyRepo, momentRepo, aiBackend, aiQueue)
-	contextService := service.NewContextService(geocodingClient, weatherClient, geoCache)
-	storyService := service.NewStoryService(storyRepo, storyMomentRepo, journeyRepo, momentRepo)
-	trajectoryService := service.NewTrajectoryService(trajectoryRepo, journeyRepo)
-	hotspotService := service.NewHotspotService(geoRepo, userBehaviorRepo, redisClient, nil)
+	authService := service.NewAuthService(logger, userRepo, folderRepo, storageClient, &cfg.Auth)
+	journeyService := service.NewJourneyService(logger, journeyRepo, folderRepo, trajectoryRepo)
+	folderService := service.NewFolderService(logger, folderRepo, journeyRepo)
+	storageService := service.NewStorageService(logger, fileCache, storageClient, &cfg.Storage)
+	momentService := service.NewMomentService(logger, momentRepo, journeyRepo, storageService)
+	aiService := service.NewAIService(logger, aiRepo, journeyRepo, momentRepo, aiBackend, aiQueue)
+	contextService := service.NewContextService(logger, geocodingClient, weatherClient, geoCache)
+	storyService := service.NewStoryService(logger, storyRepo, storyMomentRepo, journeyRepo, momentRepo)
+	trajectoryService := service.NewTrajectoryService(logger, trajectoryRepo, journeyRepo)
+	hotspotService := service.NewHotspotService(logger, geoRepo, userBehaviorRepo, redisClient, nil)
 
 	// 初始化 WebSocket Hub
-	wsHub := ws.NewHub()
+	wsHub := ws.NewHub(logger)
 	wsHub.SetRoomRepository(roomRepo)
 	go wsHub.Run()
 
 	// 初始化 Handler
-	authHandler := handlers.NewAuthHandler(authService)
-	journeyHandler := handlers.NewJourneyHandler(journeyService)
-	folderHandler := handlers.NewFolderHandler(folderService)
-	storageHandler := handlers.NewStorageHandler(storageService)
-	momentHandler := handlers.NewMomentHandler(momentService)
-	aiHandler := handlers.NewAIHandler(aiService)
-	geoContextHandler := handlers.NewGeoContextHandler(contextService)
-	storyHandler := handlers.NewStoryHandler(storyService)
-	trajectoryHandler := handlers.NewTrajectoryHandler(trajectoryService)
-	geoHotspotHandler := handlers.NewGeoHotspotHandler(hotspotService)
+	authHandler := handlers.NewAuthHandler(logger, authService)
+	journeyHandler := handlers.NewJourneyHandler(logger, journeyService)
+	folderHandler := handlers.NewFolderHandler(logger, folderService)
+	storageHandler := handlers.NewStorageHandler(logger, storageService)
+	momentHandler := handlers.NewMomentHandler(logger, momentService)
+	aiHandler := handlers.NewAIHandler(logger, aiService)
+	geoContextHandler := handlers.NewGeoContextHandler(logger, contextService)
+	storyHandler := handlers.NewStoryHandler(logger, storyService)
+	trajectoryHandler := handlers.NewTrajectoryHandler(logger, trajectoryService)
+	geoHotspotHandler := handlers.NewGeoHotspotHandler(logger, hotspotService)
 
 	// 创建令牌解析函数（供中间件使用）
 	parseToken := routes.NewTokenParser(authService)
-	wsHandler := handlers.NewWebSocketHandler(wsHub, parseToken)
+	wsHandler := handlers.NewWebSocketHandler(logger, wsHub, parseToken)
 	wsHandler.SetRoomRepository(roomRepo)
 	wsHandler.SetJourneyRepository(journeyRepo)
 
-	router := routes.SetupRouter(db, redisClient, cfg, authHandler, journeyHandler, folderHandler, storageHandler, momentHandler, aiHandler, geoContextHandler, wsHandler, trajectoryHandler, geoHotspotHandler, parseToken, storyHandler)
+	router := routes.SetupRouter(logger, db, redisClient, cfg, authHandler, journeyHandler, folderHandler, storageHandler, momentHandler, aiHandler, geoContextHandler, wsHandler, trajectoryHandler, geoHotspotHandler, parseToken, storyHandler)
 
 	readTimeout, _ := time.ParseDuration(cfg.Server.ReadTimeout)
 	writeTimeout, _ := time.ParseDuration(cfg.Server.WriteTimeout)
@@ -132,9 +135,10 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("Starting server on %s:%d", cfg.Server.Host, cfg.Server.Port)
+		logger.Info(context.Background(), "Starting server", "host", cfg.Server.Host, "port", cfg.Server.Port)
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("Failed to start server: %v", err)
+			logger.Error(context.Background(), "Failed to start server", "error", err)
+			os.Exit(1)
 		}
 	}()
 
@@ -142,17 +146,18 @@ func main() {
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
-	log.Println("Shutting down server...")
+	logger.Info(context.Background(), "Shutting down server...")
 
 	shutdownTimeout, _ := time.ParseDuration(cfg.Server.ShutdownTimeout)
 	ctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 	defer cancel()
 
 	if err := srv.Shutdown(ctx); err != nil {
-		log.Fatalf("Server forced to shutdown: %v", err)
+		logger.Error(context.Background(), "Server forced to shutdown", "error", err)
+		os.Exit(1)
 	}
 
-	log.Println("Server exited")
+	logger.Info(context.Background(), "Server exited")
 }
 
 func getEnvOrDefault(key, defaultValue string) string {

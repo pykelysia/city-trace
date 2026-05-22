@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"context"
-	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -10,6 +9,7 @@ import (
 
 	"city-trace/internal/api/v1/middleware"
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	ws "city-trace/internal/websocket"
 	"city-trace/pkg/response"
 )
@@ -27,6 +27,7 @@ type JourneyRepository interface {
 
 // WebSocketHandler WebSocket 连接处理器
 type WebSocketHandler struct {
+	logger       *monitoring.Logger
 	hub          *ws.Hub
 	upgrader     websocket.Upgrader
 	parseToken   middleware.TokenParser
@@ -35,7 +36,7 @@ type WebSocketHandler struct {
 }
 
 // NewWebSocketHandler 创建 WebSocket 处理器
-func NewWebSocketHandler(hub *ws.Hub, parseToken middleware.TokenParser) *WebSocketHandler {
+func NewWebSocketHandler(logger *monitoring.Logger, hub *ws.Hub, parseToken middleware.TokenParser) *WebSocketHandler {
 	return &WebSocketHandler{
 		hub: hub,
 		upgrader: websocket.Upgrader{
@@ -100,7 +101,7 @@ func (h *WebSocketHandler) HandleWebSocket(c *gin.Context) {
 
 	conn, err := h.upgrader.Upgrade(c.Writer, c.Request, nil)
 	if err != nil {
-		log.Printf("websocket upgrade error: %v", err)
+		h.logger.WithContext(c.Request.Context()).Error(c.Request.Context(), "WebSocket upgrade error", "error", err)
 		return
 	}
 

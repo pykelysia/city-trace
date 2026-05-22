@@ -9,18 +9,20 @@ import (
 	"time"
 
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
 	"city-trace/pkg/response"
 )
 
 // folderService 实现 FolderService 接口
 type folderService struct {
-	folderRepo   *postgres.FolderRepository
-	journeyRepo  *postgres.JourneyRepository
+	logger      *monitoring.Logger
+	folderRepo  *postgres.FolderRepository
+	journeyRepo *postgres.JourneyRepository
 }
 
 // NewFolderService 创建文件夹服务实例
-func NewFolderService(folderRepo *postgres.FolderRepository, journeyRepo *postgres.JourneyRepository) FolderService {
+func NewFolderService(logger *monitoring.Logger, folderRepo *postgres.FolderRepository, journeyRepo *postgres.JourneyRepository) FolderService {
 	return &folderService{
 		folderRepo:  folderRepo,
 		journeyRepo: journeyRepo,

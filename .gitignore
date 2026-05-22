@@ -1,1 +1,9 @@
 dev.yaml
+.env
+change.md
+CityTraceV1.1.openapi.json
+implementation-plan.md
+init.sql
+requirement.md
+cmd/server/server
+logs/

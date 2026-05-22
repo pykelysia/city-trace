@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
 	"time"
 
 	"github.com/go-redis/redis/v8"
 
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/pkg/config"
 )
 
@@ -40,6 +40,7 @@ type TaskMessage struct {
 // TaskQueue AI 异步任务队列
 // 使用 Redis List 实现 FIFO 队列，后台 goroutine 消费。
 type TaskQueue struct {
+	logger   *monitoring.Logger
 	redis    *redis.Client
 	cfg      *config.AIQueueConfig
 	consumer AIBackendClient
@@ -47,8 +48,9 @@ type TaskQueue struct {
 }
 
 // NewTaskQueue 创建任务队列并启动后台消费者
-func NewTaskQueue(redisClient *redis.Client, cfg *config.AIQueueConfig, consumer AIBackendClient) *TaskQueue {
+func NewTaskQueue(logger *monitoring.Logger, redisClient *redis.Client, cfg *config.AIQueueConfig, consumer AIBackendClient) *TaskQueue {
 	return &TaskQueue{
+		logger:   logger,
 		redis:    redisClient,
 		cfg:      cfg,
 		consumer: consumer,
@@ -73,12 +75,12 @@ func (q *TaskQueue) Enqueue(ctx context.Context, msg *TaskMessage) error {
 // StartConsumer 启动后台消费者 goroutine（阻塞）
 func (q *TaskQueue) StartConsumer() {
 	go func() {
-		log.Println("[AI Queue] Consumer started")
+		q.logger.Info(context.Background(), "AI Queue consumer started")
 
 		for {
 			select {
 			case <-q.stopCh:
-				log.Println("[AI Queue] Consumer stopped")
+				q.logger.Info(context.Background(), "AI Queue consumer stopped")
 				return
 			default:
 				q.processNext()
@@ -102,7 +104,7 @@ func (q *TaskQueue) processNext() {
 		if err == redis.Nil {
 			return // 超时无数据，正常
 		}
-		log.Printf("[AI Queue] BRPop error: %v", err)
+		q.logger.Error(context.Background(), "AI Queue BRPop error", "error", err)
 		time.Sleep(time.Second)
 		return
 	}
@@ -113,11 +115,11 @@ func (q *TaskQueue) processNext() {
 
 	var msg TaskMessage
 	if err := json.Unmarshal([]byte(result[1]), &msg); err != nil {
-		log.Printf("[AI Queue] unmarshal task: %v", err)
+		q.logger.Error(context.Background(), "AI Queue unmarshal task", "error", err)
 		return
 	}
 
-	log.Printf("[AI Queue] processing task %s (type=%s, retry=%d)", msg.TaskID, msg.TaskType, msg.Retry)
+	q.logger.Info(context.Background(), "AI Queue processing task", "task_id", msg.TaskID, "type", msg.TaskType, "retry", msg.Retry)
 	q.processTask(ctx, &msg)
 }
 
@@ -133,13 +135,13 @@ func (q *TaskQueue) processTask(ctx context.Context, msg *TaskMessage) {
 	case models.AITaskAudioAnalysis:
 		processErr = q.processAudioAnalysis(ctx, msg)
 	default:
-		log.Printf("[AI Queue] unknown task type: %s", msg.TaskType)
+		q.logger.Error(context.Background(), "AI Queue unknown task type", "type", msg.TaskType)
 		q.failTask(msg.TaskID, "unknown task type")
 		return
 	}
 
 	if processErr != nil {
-		log.Printf("[AI Queue] task %s failed: %v", msg.TaskID, processErr)
+		q.logger.Error(context.Background(), "AI Queue task failed", "task_id", msg.TaskID, "error", processErr)
 
 		if msg.Retry < 3 {
 			// 指数退避重试
@@ -148,7 +150,7 @@ func (q *TaskQueue) processTask(ctx context.Context, msg *TaskMessage) {
 			time.Sleep(delay)
 
 			if err := q.Enqueue(context.Background(), msg); err != nil {
-				log.Printf("[AI Queue] re-enqueue task %s failed: %v", msg.TaskID, err)
+				q.logger.Error(context.Background(), "AI Queue re-enqueue task failed", "task_id", msg.TaskID, "error", err)
 			}
 			q.setTaskStatus(msg.TaskID, "pending")
 		} else {

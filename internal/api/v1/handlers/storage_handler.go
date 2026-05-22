@@ -6,17 +6,19 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"city-trace/internal/api/v1/middleware"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
 	"city-trace/pkg/response"
 )
 
 // StorageHandler 文件存储 HTTP 处理器
 type StorageHandler struct {
+	logger         *monitoring.Logger
 	storageService service.StorageService
 }
 
-func NewStorageHandler(storageService service.StorageService) *StorageHandler {
-	return &StorageHandler{storageService: storageService}
+func NewStorageHandler(logger *monitoring.Logger, storageService service.StorageService) *StorageHandler {
+	return &StorageHandler{logger: logger, storageService: storageService}
 }
 
 // Upload 上传文件 POST /api/v1/file/upload

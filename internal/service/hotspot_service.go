@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
 	"math"
 	"sort"
 	"strconv"
@@ -14,6 +13,7 @@ import (
 	"city-trace/internal/domain/models"
 	"city-trace/internal/domain/value_objects"
 	"city-trace/internal/infrastructure/cache"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
 	"city-trace/pkg/response"
 )
@@ -53,6 +53,7 @@ func DefaultHotspotServiceConfig() *HotspotServiceConfig {
 
 // hotspotService 实现 HotspotService 接口
 type hotspotService struct {
+	logger           *monitoring.Logger
 	geoRepo          *postgres.GeoRepository
 	userBehaviorRepo *postgres.UserBehaviorRepository
 	cacheRepo        *cache.RedisClient
@@ -61,6 +62,7 @@ type hotspotService struct {
 
 // NewHotspotService 创建热点服务实例
 func NewHotspotService(
+	logger *monitoring.Logger,
 	geoRepo *postgres.GeoRepository,
 	userBehaviorRepo *postgres.UserBehaviorRepository,
 	cacheRepo *cache.RedisClient,
@@ -219,7 +221,7 @@ func (s *hotspotService) GetPersonalizedRecommendations(ctx context.Context, use
 	// 获取用户偏好
 	preferences, err := s.userBehaviorRepo.GetUserPreferences(ctx, userID)
 	if err != nil {
-		log.Printf("Failed to get user preferences for %s: %v", userID, err)
+		s.logger.WithContext(ctx).Warn(ctx, "Failed to get user preferences", "user_id", userID, "error", err)
 		preferences = &models.UserPreferences{
 			PreferredCategory:  "general",
 			AvgPreferredRating: 4.0,
@@ -231,7 +233,7 @@ func (s *hotspotService) GetPersonalizedRecommendations(ctx context.Context, use
 	// 获取用户历史访问
 	userHistory, err := s.userBehaviorRepo.GetUserHistory(ctx, userID, 50)
 	if err != nil {
-		log.Printf("Failed to get user history for %s: %v", userID, err)
+		s.logger.WithContext(ctx).Warn(ctx, "Failed to get user history", "user_id", userID, "error", err)
 		userHistory = nil
 	}
 
@@ -518,11 +520,11 @@ func (s *hotspotService) cacheHotspots(ctx context.Context, key string, hotspots
 	}
 	data, err := json.Marshal(hotspots)
 	if err != nil {
-		log.Printf("Failed to marshal hotspots for cache: %v", err)
+		s.logger.WithContext(ctx).Error(ctx, "Failed to marshal hotspots for cache", "error", err)
 		return
 	}
 	if err := s.cacheRepo.Set(ctx, key, string(data), s.config.CacheTTL).Err(); err != nil {
-		log.Printf("Failed to cache hotspots: %v", err)
+		s.logger.WithContext(ctx).Error(ctx, "Failed to cache hotspots", "key", key, "error", err)
 	}
 }
 
@@ -547,11 +549,11 @@ func (s *hotspotService) cacheDetail(ctx context.Context, key string, detail *mo
 	}
 	data, err := json.Marshal(detail)
 	if err != nil {
-		log.Printf("Failed to marshal hotspot detail for cache: %v", err)
+		s.logger.WithContext(ctx).Error(ctx, "Failed to marshal hotspot detail for cache", "error", err)
 		return
 	}
 	if err := s.cacheRepo.Set(ctx, key, string(data), s.config.CacheTTL).Err(); err != nil {
-		log.Printf("Failed to cache hotspot detail: %v", err)
+		s.logger.WithContext(ctx).Error(ctx, "Failed to cache hotspot detail", "key", key, "error", err)
 	}
 }
 
@@ -576,11 +578,11 @@ func (s *hotspotService) cacheCategories(ctx context.Context, key string, catego
 	}
 	data, err := json.Marshal(categories)
 	if err != nil {
-		log.Printf("Failed to marshal categories for cache: %v", err)
+		s.logger.WithContext(ctx).Error(ctx, "Failed to marshal categories for cache", "error", err)
 		return
 	}
 	if err := s.cacheRepo.Set(ctx, key, string(data), s.config.CacheTTL).Err(); err != nil {
-		log.Printf("Failed to cache categories: %v", err)
+		s.logger.WithContext(ctx).Error(ctx, "Failed to cache categories", "key", key, "error", err)
 	}
 }
 
@@ -605,12 +607,12 @@ func (s *hotspotService) cacheStats(ctx context.Context, key string, stats *mode
 	}
 	data, err := json.Marshal(stats)
 	if err != nil {
-		log.Printf("Failed to marshal stats for cache: %v", err)
+		s.logger.WithContext(ctx).Error(ctx, "Failed to marshal stats for cache", "error", err)
 		return
 	}
 	// 统计信息缓存较短时间
 	if err := s.cacheRepo.Set(ctx, key, string(data), 10*time.Minute).Err(); err != nil {
-		log.Printf("Failed to cache stats: %v", err)
+		s.logger.WithContext(ctx).Error(ctx, "Failed to cache stats", "key", key, "error", err)
 	}
 }
 

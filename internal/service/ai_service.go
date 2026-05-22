@@ -11,13 +11,16 @@ import (
 	"github.com/lib/pq"
 
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
 	ai "city-trace/internal/service/ai"
+	pb "city-trace/proto/generated"
 	"city-trace/pkg/response"
 )
 
 // aiService 实现 AIService 接口
 type aiService struct {
+	logger      *monitoring.Logger
 	aiRepo      *postgres.AIRepository
 	journeyRepo *postgres.JourneyRepository
 	momentRepo  *postgres.MomentRepository
@@ -27,6 +30,7 @@ type aiService struct {
 
 // NewAIService 创建 AI 服务实例
 func NewAIService(
+	logger *monitoring.Logger,
 	aiRepo *postgres.AIRepository,
 	journeyRepo *postgres.JourneyRepository,
 	momentRepo *postgres.MomentRepository,
@@ -226,6 +230,176 @@ func (s *aiService) GenerateNote(ctx context.Context, userID, journeyID, style, 
 		Title: aiResp.Title,
 		Body:  aiResp.Body,
 		Tags:  cleanTags,
+	}, nil
+}
+
+// GenerateNoteStream 流式生成游记，返回 chunk channel
+func (s *aiService) GenerateNoteStream(ctx context.Context, userID, journeyID, style, prompt string) (<-chan *ai.StoryStreamChunk, error) {
+	journey, err := s.journeyRepo.GetByID(ctx, journeyID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrJourneyNotFound, Message: "Journey not found."}
+	}
+	if journey.UserID != userID {
+		return nil, &ServiceError{Code: response.ErrPermissionDenied, Message: "Permission denied."}
+	}
+
+	validStyles := map[string]bool{"command": true, "moments": true, "diary": true, "poetry": true, "custom": true}
+	if !validStyles[style] {
+		return nil, &ServiceError{Code: response.ErrInvalidParams, Message: "Invalid style."}
+	}
+
+	moments, err := s.momentRepo.GetByJourneyID(ctx, journeyID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrDatabase, Message: "Database error.", Err: err}
+	}
+
+	storyMoments := make([]ai.StoryMoment, 0, len(moments))
+	for _, m := range moments {
+		imageDesc := ""
+		if m.AIAnalysis != nil {
+			if d, ok := m.AIAnalysis["description"].(string); ok {
+				imageDesc = d
+			}
+		}
+		storyMoments = append(storyMoments, ai.StoryMoment{
+			Type:         string(m.Type),
+			Timestamp:    m.RecordedAt.Format(time.RFC3339),
+			LocationName: m.PoiNameString(),
+			ContentText:  m.ContentTextString(),
+			ImageURL:     m.MediaURLString(),
+			ImageDesc:    imageDesc,
+		})
+	}
+
+	streamCh, err := s.backend.GenerateStoryStream(ctx, &ai.GenerateStoryRequest{
+		Moments:      storyMoments,
+		Style:        style,
+		CustomPrompt: prompt,
+	})
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrAIUnavailable, Message: "AI service unavailable.", Err: err}
+	}
+
+	// 包装 channel：在后台监听 COMPLETE chunk 并持久化
+	out := make(chan *ai.StoryStreamChunk, 8)
+	go func() {
+		defer close(out)
+		var title, body string
+		var hashtags []string
+		for chunk := range streamCh {
+			if chunk.Err != nil {
+				out <- chunk
+				return
+			}
+			switch chunk.Type {
+			case pb.StoryChunkType_METADATA:
+				title = chunk.Title
+				hashtags = chunk.Hashtags
+			case pb.StoryChunkType_COMPLETE:
+				body = chunk.Body
+				hashtags = chunk.Hashtags
+			}
+			out <- chunk
+		}
+
+		// 流结束后异步持久化
+		if title != "" && body != "" {
+			now := time.Now()
+			bodyLen := len([]rune(body))
+			storyID := fmt.Sprintf("story_%d_%d", now.UnixMilli(), rand.Intn(1000))
+			story := &models.Story{
+				ID:                 storyID,
+				JourneyID:          journeyID,
+				Title:              title,
+				Body:               body,
+				Hashtags:           pq.StringArray(cleanAndDedup(hashtags)),
+				Style:              style,
+				Language:           "zh-CN",
+				WordCount:          bodyLen,
+				ReadingTimeMinutes: max(1, bodyLen/300),
+				IsPublished:        true,
+				CreatedAt:          now,
+				UpdatedAt:          now,
+			}
+			if err := s.aiRepo.CreateStory(context.Background(), story); err != nil {
+				s.logger.WithContext(ctx).Error(ctx, "Failed to save story", "story_id", storyID, "error", err)
+			}
+		}
+	}()
+	return out, nil
+}
+
+// SummarizeTrip 同步生成行程摘要
+func (s *aiService) SummarizeTrip(ctx context.Context, userID, journeyID string) (*TripSummarizeResponse, error) {
+	journey, err := s.journeyRepo.GetByID(ctx, journeyID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrJourneyNotFound, Message: "Journey not found."}
+	}
+	if journey.UserID != userID {
+		return nil, &ServiceError{Code: response.ErrPermissionDenied, Message: "Permission denied."}
+	}
+
+	moments, err := s.momentRepo.GetByJourneyID(ctx, journeyID)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrDatabase, Message: "Database error.", Err: err}
+	}
+
+	storyMoments := make([]ai.StoryMoment, 0, len(moments))
+	for _, m := range moments {
+		imageDesc := ""
+		if m.AIAnalysis != nil {
+			if d, ok := m.AIAnalysis["description"].(string); ok {
+				imageDesc = d
+			}
+		}
+		storyMoments = append(storyMoments, ai.StoryMoment{
+			Type:         string(m.Type),
+			Timestamp:    m.RecordedAt.Format(time.RFC3339),
+			LocationName: m.PoiNameString(),
+			ContentText:  m.ContentTextString(),
+			ImageURL:     m.MediaURLString(),
+			ImageDesc:    imageDesc,
+		})
+	}
+
+	aiResp, err := s.backend.SummarizeTrip(ctx, &ai.TripSummarizeRequest{
+		Moments: storyMoments,
+	})
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrAIUnavailable, Message: "AI service unavailable.", Err: err}
+	}
+
+	return &TripSummarizeResponse{
+		Summary: aiResp.Summary,
+	}, nil
+}
+
+// AnalyzeProfile 同步生成行程档案评价
+func (s *aiService) AnalyzeProfile(ctx context.Context, userID string) (*ProfileAnalyzeResponse, error) {
+	journeys, err := s.journeyRepo.GetList(ctx, userID, 1, 100, nil, nil, false)
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrDatabase, Message: "Database error.", Err: err}
+	}
+
+	summaries := make([]string, 0)
+	for _, j := range journeys {
+		if j.AISummary != nil {
+			if summary, ok := j.AISummary["summary"].(string); ok && summary != "" {
+				summaries = append(summaries, summary)
+			}
+		}
+	}
+
+	aiResp, err := s.backend.AnalyzeProfile(ctx, &ai.ProfileRequest{
+		TripSummaries: summaries,
+	})
+	if err != nil {
+		return nil, &ServiceError{Code: response.ErrAIUnavailable, Message: "AI service unavailable.", Err: err}
+	}
+
+	return &ProfileAnalyzeResponse{
+		Evaluation: aiResp.Evaluation,
+		Tags:       cleanAndDedup(aiResp.Tags),
 	}, nil
 }
 

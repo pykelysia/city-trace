@@ -8,17 +8,19 @@ import (
 
 	"city-trace/internal/api/v1/middleware"
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
 	"city-trace/pkg/response"
 )
 
 // StoryHandler 游记 HTTP 处理器
 type StoryHandler struct {
+	logger       *monitoring.Logger
 	storyService service.StoryService
 }
 
 // NewStoryHandler 创建游记处理器
-func NewStoryHandler(storyService service.StoryService) *StoryHandler {
+func NewStoryHandler(logger *monitoring.Logger, storyService service.StoryService) *StoryHandler {
 	return &StoryHandler{storyService: storyService}
 }
 

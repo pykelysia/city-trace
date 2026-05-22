@@ -5,18 +5,20 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/redis"
 )
 
 // ContextService 上下文服务 —— 组合地理编码 + 天气查询
 type ContextService struct {
+	logger    *monitoring.Logger
 	geocoding GeocodingService
 	weather   WeatherService
 	cache     *redis.GeoCache
 }
 
 // NewContextService 创建上下文服务
-func NewContextService(geocoding GeocodingService, weather WeatherService, cache *redis.GeoCache) *ContextService {
+func NewContextService(logger *monitoring.Logger, geocoding GeocodingService, weather WeatherService, cache *redis.GeoCache) *ContextService {
 	return &ContextService{
 		geocoding: geocoding,
 		weather:   weather,

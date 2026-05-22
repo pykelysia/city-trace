@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/infrastructure/storage"
 	"city-trace/internal/repository/postgres"
 	"city-trace/pkg/config"
@@ -22,6 +23,7 @@ import (
 
 // authService 实现 AuthService 接口
 type authService struct {
+	logger     *monitoring.Logger
 	userRepo   *postgres.UserRepository
 	folderRepo *postgres.FolderRepository
 	storage    storage.StorageClient
@@ -29,8 +31,9 @@ type authService struct {
 }
 
 // NewAuthService 创建认证服务实例
-func NewAuthService(userRepo *postgres.UserRepository, folderRepo *postgres.FolderRepository, storageClient storage.StorageClient, cfg *config.AuthConfig) AuthService {
+func NewAuthService(logger *monitoring.Logger, userRepo *postgres.UserRepository, folderRepo *postgres.FolderRepository, storageClient storage.StorageClient, cfg *config.AuthConfig) AuthService {
 	return &authService{
+		logger:     logger,
 		userRepo:   userRepo,
 		folderRepo: folderRepo,
 		storage:    storageClient,

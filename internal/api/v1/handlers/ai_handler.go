@@ -1,23 +1,28 @@
 package handlers
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
 
 	"city-trace/internal/api/v1/middleware"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
+	pb "city-trace/proto/generated"
 	"city-trace/pkg/response"
 )
 
 // AIHandler AI 服务 HTTP 处理器
 type AIHandler struct {
+	logger    *monitoring.Logger
 	aiService service.AIService
 }
 
-func NewAIHandler(aiService service.AIService) *AIHandler {
-	return &AIHandler{aiService: aiService}
+func NewAIHandler(logger *monitoring.Logger, aiService service.AIService) *AIHandler {
+	return &AIHandler{logger: logger, aiService: aiService}
 }
 
 // GenerateNote POST /api/v1/ai/generate/note
@@ -195,4 +200,102 @@ func (h *AIHandler) GetTaskStats(c *gin.Context) {
 	}
 
 	response.Success(c, resp)
+}
+
+// SummarizeTrip POST /api/v1/ai/summarize/trip
+func (h *AIHandler) SummarizeTrip(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	var req struct {
+		JourneyID string `json:"journeyId" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "journeyId is required.")
+		return
+	}
+
+	resp, err := h.aiService.SummarizeTrip(c.Request.Context(), userID, req.JourneyID)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Success(c, resp)
+}
+
+// AnalyzeProfile POST /api/v1/ai/analyze/profile
+func (h *AIHandler) AnalyzeProfile(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	resp, err := h.aiService.AnalyzeProfile(c.Request.Context(), userID)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	response.Success(c, resp)
+}
+
+// GenerateNoteStream POST /api/v1/ai/generate/note/stream
+// SSE 流式生成游记：先发 metadata，再逐 token 推送，最后发 complete。
+func (h *AIHandler) GenerateNoteStream(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, response.ErrNotLoggedIn, "User not logged in.")
+		return
+	}
+
+	var req struct {
+		JourneyID string `json:"journeyId" binding:"required"`
+		Style     string `json:"style" binding:"required"`
+		Prompt    string `json:"prompt"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, response.ErrInvalidParams, "journeyId and style are required.")
+		return
+	}
+
+	ch, err := h.aiService.GenerateNoteStream(c.Request.Context(), userID, req.JourneyID, req.Style, req.Prompt)
+	if err != nil {
+		HandleServiceError(c, err)
+		return
+	}
+
+	c.Writer.Header().Set("Content-Type", "text/event-stream")
+	c.Writer.Header().Set("Cache-Control", "no-cache")
+	c.Writer.Header().Set("Connection", "keep-alive")
+	c.Writer.WriteHeader(http.StatusOK)
+
+	flusher, ok := c.Writer.(http.Flusher)
+	if !ok {
+		return
+	}
+
+	for chunk := range ch {
+		if chunk.Err != nil {
+			fmt.Fprintf(c.Writer, "event: error\ndata: %s\n\n", chunk.Err.Error())
+			flusher.Flush()
+			return
+		}
+
+		switch chunk.Type {
+		case pb.StoryChunkType_METADATA:
+			data, _ := json.Marshal(gin.H{"title": chunk.Title, "hashtags": chunk.Hashtags})
+			fmt.Fprintf(c.Writer, "event: metadata\ndata: %s\n\n", data)
+		case pb.StoryChunkType_BODY_TOKEN:
+			fmt.Fprintf(c.Writer, "event: token\ndata: %s\n\n", chunk.BodyToken)
+		case pb.StoryChunkType_COMPLETE:
+			data, _ := json.Marshal(gin.H{"title": chunk.Title, "body": chunk.Body, "hashtags": chunk.Hashtags})
+			fmt.Fprintf(c.Writer, "event: complete\ndata: %s\n\n", data)
+		}
+		flusher.Flush()
+	}
 }

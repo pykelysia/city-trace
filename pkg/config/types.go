@@ -82,12 +82,8 @@ type StorageConfig struct {
 
 // AIConfig AI 服务连接配置
 type AIConfig struct {
-	Protocol       string `mapstructure:"protocol"`         // "grpc" 或 "http"（默认 http）
-	Endpoint       string `mapstructure:"endpoint"`
-	AuthToken      string `mapstructure:"auth_token"`
-	TimeoutSeconds int    `mapstructure:"timeout_seconds"`
-	MaxRetries     int    `mapstructure:"max_retries"`
-	FallbackURL    string `mapstructure:"fallback_url"`
+	Endpoint  string `mapstructure:"endpoint"`
+	AuthToken string `mapstructure:"auth_token"`
 }
 
 // GeoCalculatorConfig 地理计算（距离、方位等）配置
@@ -127,6 +123,7 @@ type MonitoringConfig struct {
 	TracingEndpoint string `mapstructure:"tracing_endpoint"`
 	MetricsEndpoint string `mapstructure:"metrics_endpoint"`
 	LogLevel        string `mapstructure:"log_level"`
+	LogFile         string `mapstructure:"log_file"` // 日志文件路径，为空则输出到 stdout
 }
 
 // RateLimitConfig API 速率限制配置

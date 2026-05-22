@@ -4,11 +4,11 @@ package websocket
 
 import (
 	"context"
-	"log"
 	"sync"
 	"time"
 
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 )
 
 // RoomRepository 房间持久化接口
@@ -18,6 +18,7 @@ type RoomRepository interface {
 
 // Hub 中央消息管理器，管理所有房间和客户端连接
 type Hub struct {
+	logger           *monitoring.Logger
 	mu               sync.RWMutex
 	rooms            map[string]*Room
 	clients          map[string]*Client // 全局客户端索引
@@ -39,8 +40,9 @@ type Message struct {
 }
 
 // NewHub 创建 Hub 实例
-func NewHub() *Hub {
+func NewHub(logger *monitoring.Logger) *Hub {
 	return &Hub{
+		logger:           logger,
 		rooms:            make(map[string]*Room),
 		clients:          make(map[string]*Client),
 		register:         make(chan *Client, 256),
@@ -106,7 +108,7 @@ func (h *Hub) cleanupInactiveClients() {
 	for userID, client := range h.clients {
 		// 检查客户端是否有 LastPing 字段，如果有且超时就清理
 		if !client.LastPing.IsZero() && now.Sub(client.LastPing) > h.heartbeatTimeout {
-			log.Printf("Cleaning up inactive client: %s", userID)
+			h.logger.Info(context.Background(), "Cleaning up inactive client", "user_id", userID)
 			delete(h.clients, userID)
 			for _, room := range h.rooms {
 				room.RemoveClient(client)
@@ -117,6 +119,10 @@ func (h *Hub) cleanupInactiveClients() {
 }
 
 // SetRoomRepository 设置房间持久化仓库
+func (h *Hub) Logger() *monitoring.Logger {
+	return h.logger
+}
+
 func (h *Hub) SetRoomRepository(repo RoomRepository) {
 	h.roomRepo = repo
 }
@@ -156,7 +162,7 @@ func (h *Hub) CreateRoom(id, name, roomType, creatorID, journeyID, description s
 				IsActive:    true,
 			})
 			if err != nil {
-				log.Printf("failed to persist room %s: %v", id, err)
+				h.logger.Error(context.Background(), "Failed to persist room", "room_id", id, "error", err)
 			}
 		}()
 	}

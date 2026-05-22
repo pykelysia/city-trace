@@ -29,5 +29,11 @@ func SetupStorageRoutes(router *gin.RouterGroup, storageHandler *handlers.Storag
 		storage.DELETE("/:id", storageHandler.Delete)
 		storage.GET("/:id", storageHandler.GetInfo)
 		storage.GET("/:id/url", storageHandler.GetURL)
+
+		// 兼容路由 /api/v1/storage/files/...（参考项目标准路径）
+		storage.GET("/files", storageHandler.ListFiles)
+		storage.GET("/files/:id", storageHandler.GetInfo)
+		storage.GET("/files/:id/url", storageHandler.GetURL)
+		storage.DELETE("/files/:id", storageHandler.Delete)
 	}
 }

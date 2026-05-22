@@ -1,22 +1,19 @@
-// Package ai AI 后端（Python 服务）客户端
+// Package ai AI 后端（Python 服务）gRPC 客户端
 //
-// 接口与响应/请求结构对齐 proto/generated/citytrace.proto：
-//   ProcessImage  ↔ ImageRequest / ImageResponse
-//   ProcessAudio  ↔ AudioRequest / AudioResponse
-//   GenerateStory ↔ StoryRequest / StoryResponse
+// 接口与请求/响应结构对齐 proto/generated/citytrace.proto：
 //
-// 当前实现为 HTTP 轮询模式。当 protoc + gRPC 工具链就绪后，
-// 可通过 proto 生成的 gRPC stub 实现 AIBackendClient 接口即可无缝替换。
+//	ProcessImage         ↔ ImageRequest / ImageResponse
+//	ProcessAudio         ↔ AudioRequest / AudioResponse
+//	GenerateStory        ↔ StoryRequest / StoryResponse
+//	GenerateStoryStream  ↔ StoryRequest / stream StoryStreamResponse
+//	SummarizeTrip        ↔ TripSummarizeRequest / TripSummarizeResponse
+//	AnalyzeProfile       ↔ ProfileRequest / ProfileResponse
 package ai
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
 	"math"
-	"net/http"
 	"regexp"
 	"strings"
 	"time"
@@ -33,67 +30,98 @@ import (
 
 // ProcessImageRequest 图片分析请求 → ImageRequest{image_url, location_name}
 type ProcessImageRequest struct {
-	ImageURL     string `json:"image_url"`
-	LocationName string `json:"location_name"`
+	ImageURL     string
+	LocationName string
 }
 
 // ProcessImageResponse 图片分析响应 → ImageResponse{description, refined_tags[], ocr_content}
 type ProcessImageResponse struct {
-	Description string   `json:"description"`
-	RefinedTags []string `json:"refined_tags"`
-	OCRContent  string   `json:"ocr_content"`
+	Description string
+	RefinedTags []string
+	OCRContent  string
 }
 
 // ProcessAudioRequest 音频分析请求 → AudioRequest{audio_url}
 type ProcessAudioRequest struct {
-	AudioURL string `json:"audio_url"`
+	AudioURL string
 }
 
 // ProcessAudioResponse 音频分析响应 → AudioResponse{transcript, sentiment, keywords[]}
 type ProcessAudioResponse struct {
-	Transcript string   `json:"transcript"`
-	Sentiment  string   `json:"sentiment"`
-	Keywords   []string `json:"keywords"`
+	Transcript string
+	Sentiment  string
+	Keywords   []string
 }
 
 // StoryMoment 游记素材瞬间 → Moment{type, timestamp, location_name, content_text, image_url, image_desc}
 type StoryMoment struct {
-	Type         string `json:"type"`
-	Timestamp    string `json:"timestamp"`
-	LocationName string `json:"location_name"`
-	ContentText  string `json:"content_text"`
-	ImageURL     string `json:"image_url"`
-	ImageDesc    string `json:"image_desc"`
+	Type         string
+	Timestamp    string
+	LocationName string
+	ContentText  string
+	ImageURL     string
+	ImageDesc    string
 }
 
 // GenerateStoryRequest 游记生成请求 → StoryRequest{moments[], style, custom_prompt}
 type GenerateStoryRequest struct {
-	Moments      []StoryMoment `json:"moments"`
-	Style        string        `json:"style"`
-	CustomPrompt string        `json:"custom_prompt,omitempty"`
+	Moments      []StoryMoment
+	Style        string
+	CustomPrompt string
 }
 
 // GenerateStoryResponse 游记生成响应 → StoryResponse{title, body, hashtags[]}
 type GenerateStoryResponse struct {
-	Title    string   `json:"title"`
-	Body     string   `json:"body"`
-	Hashtags []string `json:"hashtags"`
+	Title    string
+	Body     string
+	Hashtags []string
+}
+
+// TripSummarizeRequest 行程总结请求 → TripSummarizeRequest{moments[]}
+type TripSummarizeRequest struct {
+	Moments []StoryMoment
+}
+
+// TripSummarizeResponse 行程总结响应 → TripSummarizeResponse{summary}
+type TripSummarizeResponse struct {
+	Summary string
+}
+
+// ProfileRequest 行程档案评价请求 → ProfileRequest{trip_summaries[]}
+type ProfileRequest struct {
+	TripSummaries []string
+}
+
+// ProfileResponse 行程档案评价响应 → ProfileResponse{evaluation, tags[]}
+type ProfileResponse struct {
+	Evaluation string
+	Tags       []string
 }
 
 // BackendStatus AI 后端服务状态
 type BackendStatus struct {
-	Status     string `json:"status"`
-	Version    string `json:"version"`
-	Uptime     string `json:"uptime"`
-	QueueDepth int    `json:"queueDepth"`
+	Status     string
+	Version    string
+	Uptime     string
+	QueueDepth int
 }
 
 // BackendModel AI 模型信息
 type BackendModel struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	IsAvailable bool   `json:"isAvailable"`
+	ID          string
+	Name        string
+	Description string
+	IsAvailable bool
+}
+
+// StoryStreamChunk 流式游记生成的单个数据块
+type StoryStreamChunk struct {
+	Type      pb.StoryChunkType // BODY_TOKEN / METADATA / COMPLETE
+	Title     string            // METADATA / COMPLETE 时填充
+	BodyToken string            // BODY_TOKEN 时的单 token
+	Body      string            // COMPLETE 时的完整正文
+	Hashtags  []string          // METADATA / COMPLETE 时填充
+	Err       error             // 流式传输中的错误
 }
 
 // AIBackendClient AI 后端客户端接口
@@ -102,192 +130,12 @@ type AIBackendClient interface {
 	ProcessImage(ctx context.Context, req *ProcessImageRequest) (*ProcessImageResponse, error)
 	ProcessAudio(ctx context.Context, req *ProcessAudioRequest) (*ProcessAudioResponse, error)
 	GenerateStory(ctx context.Context, req *GenerateStoryRequest) (*GenerateStoryResponse, error)
+	GenerateStoryStream(ctx context.Context, req *GenerateStoryRequest) (<-chan *StoryStreamChunk, error)
+	SummarizeTrip(ctx context.Context, req *TripSummarizeRequest) (*TripSummarizeResponse, error)
+	AnalyzeProfile(ctx context.Context, req *ProfileRequest) (*ProfileResponse, error)
 	GetStatus(ctx context.Context) (*BackendStatus, error)
 	GetModels(ctx context.Context) ([]BackendModel, error)
 	Close() error
-}
-
-// httpClient 基于 HTTP 的 AI 后端客户端（生产环境应替换为 gRPC）
-type httpClient struct {
-	baseURL    string
-	authToken  string
-	httpClient *http.Client
-	maxRetries int
-}
-
-// NewHTTPClient 创建 HTTP 模式的 AI 后端客户端
-func NewHTTPClient(cfg *config.AIConfig) AIBackendClient {
-	transport := &http.Transport{
-		MaxIdleConns:        10,
-		MaxIdleConnsPerHost: 5,
-		IdleConnTimeout:     90 * time.Second,
-	}
-
-	return &httpClient{
-		baseURL:    cfg.Endpoint,
-		authToken:  cfg.AuthToken,
-		maxRetries: cfg.MaxRetries,
-		httpClient: &http.Client{
-			Transport: transport,
-			Timeout:   time.Duration(cfg.TimeoutSeconds) * time.Second,
-		},
-	}
-}
-
-// doWithRetry 带指数退避重试的 HTTP POST 请求
-func (c *httpClient) doWithRetry(ctx context.Context, path string, reqBody, respBody interface{}) error {
-	var lastErr error
-
-	for attempt := 0; attempt <= c.maxRetries; attempt++ {
-		if attempt > 0 {
-			backoff := time.Duration(attempt*attempt*5) * time.Second
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case <-time.After(backoff):
-			}
-		}
-
-		body, err := json.Marshal(reqBody)
-		if err != nil {
-			return fmt.Errorf("marshal request: %w", err)
-		}
-
-		httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+path, bytes.NewReader(body))
-		if err != nil {
-			return fmt.Errorf("create request: %w", err)
-		}
-		httpReq.Header.Set("Content-Type", "application/json")
-		if c.authToken != "" {
-			httpReq.Header.Set("Authorization", "Bearer "+c.authToken)
-		}
-
-		resp, err := c.httpClient.Do(httpReq)
-		if err != nil {
-			lastErr = fmt.Errorf("http do: %w", err)
-			continue
-		}
-
-		respBytes, err := io.ReadAll(resp.Body)
-		resp.Body.Close()
-		if err != nil {
-			lastErr = fmt.Errorf("read response: %w", err)
-			continue
-		}
-
-		if resp.StatusCode >= 500 {
-			lastErr = fmt.Errorf("ai backend status %d: %s", resp.StatusCode, string(respBytes))
-			continue
-		}
-
-		if resp.StatusCode >= 400 {
-			return fmt.Errorf("ai backend status %d: %s", resp.StatusCode, string(respBytes))
-		}
-
-		if err := json.Unmarshal(respBytes, respBody); err != nil {
-			return fmt.Errorf("unmarshal response: %w", err)
-		}
-		return nil
-	}
-
-	return fmt.Errorf("max retries exceeded: %w", lastErr)
-}
-
-func (c *httpClient) Close() error {
-	c.httpClient.CloseIdleConnections()
-	return nil
-}
-
-func (c *httpClient) ProcessImage(ctx context.Context, req *ProcessImageRequest) (*ProcessImageResponse, error) {
-	var resp ProcessImageResponse
-	if err := c.doWithRetry(ctx, "/v1/analyze/image", req, &resp); err != nil {
-		return nil, err
-	}
-	cleanTags(&resp.RefinedTags)
-	return &resp, nil
-}
-
-func (c *httpClient) ProcessAudio(ctx context.Context, req *ProcessAudioRequest) (*ProcessAudioResponse, error) {
-	var resp ProcessAudioResponse
-	if err := c.doWithRetry(ctx, "/v1/analyze/audio", req, &resp); err != nil {
-		return nil, err
-	}
-	return &resp, nil
-}
-
-func (c *httpClient) GenerateStory(ctx context.Context, req *GenerateStoryRequest) (*GenerateStoryResponse, error) {
-	var resp GenerateStoryResponse
-	if err := c.doWithRetry(ctx, "/v1/generate/story", req, &resp); err != nil {
-		return nil, err
-	}
-	cleanTags(&resp.Hashtags)
-	return &resp, nil
-}
-
-func (c *httpClient) GetStatus(ctx context.Context) (*BackendStatus, error) {
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/v1/status", nil)
-	if err != nil {
-		return nil, fmt.Errorf("create status request: %w", err)
-	}
-	if c.authToken != "" {
-		httpReq.Header.Set("Authorization", "Bearer "+c.authToken)
-	}
-
-	resp, err := c.httpClient.Do(httpReq)
-	if err != nil {
-		return nil, fmt.Errorf("get status: %w", err)
-	}
-	defer resp.Body.Close()
-
-	var status BackendStatus
-	if err := json.NewDecoder(resp.Body).Decode(&status); err != nil {
-		return nil, fmt.Errorf("decode status: %w", err)
-	}
-	return &status, nil
-}
-
-func (c *httpClient) GetModels(ctx context.Context) ([]BackendModel, error) {
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/v1/models", nil)
-	if err != nil {
-		return nil, fmt.Errorf("create models request: %w", err)
-	}
-	if c.authToken != "" {
-		httpReq.Header.Set("Authorization", "Bearer "+c.authToken)
-	}
-
-	resp, err := c.httpClient.Do(httpReq)
-	if err != nil {
-		return nil, fmt.Errorf("get models: %w", err)
-	}
-	defer resp.Body.Close()
-
-	var result struct {
-		Models []BackendModel `json:"models"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("decode models: %w", err)
-	}
-	return result.Models, nil
-}
-
-// cleanTags 清理 AI 返回的标签：去除空串、trim 空格、去重
-func cleanTags(tags *[]string) {
-	if tags == nil {
-		return
-	}
-	seen := make(map[string]struct{}, len(*tags))
-	cleaned := make([]string, 0, len(*tags))
-	for _, t := range *tags {
-		if t == "" {
-			continue
-		}
-		if _, ok := seen[t]; ok {
-			continue
-		}
-		seen[t] = struct{}{}
-		cleaned = append(cleaned, t)
-	}
-	*tags = cleaned
 }
 
 // --- 降级客户端：AI 后端不可用时返回兜底数据 ---
@@ -318,6 +166,21 @@ func (f *fallbackClient) GenerateStory(_ context.Context, _ *GenerateStoryReques
 	return nil, fmt.Errorf("AI service unavailable")
 }
 
+func (f *fallbackClient) GenerateStoryStream(_ context.Context, _ *GenerateStoryRequest) (<-chan *StoryStreamChunk, error) {
+	ch := make(chan *StoryStreamChunk, 1)
+	ch <- &StoryStreamChunk{Err: fmt.Errorf("AI service unavailable")}
+	close(ch)
+	return ch, nil
+}
+
+func (f *fallbackClient) SummarizeTrip(_ context.Context, _ *TripSummarizeRequest) (*TripSummarizeResponse, error) {
+	return nil, fmt.Errorf("AI service unavailable")
+}
+
+func (f *fallbackClient) AnalyzeProfile(_ context.Context, _ *ProfileRequest) (*ProfileResponse, error) {
+	return nil, fmt.Errorf("AI service unavailable")
+}
+
 func (f *fallbackClient) GetStatus(_ context.Context) (*BackendStatus, error) {
 	return &BackendStatus{
 		Status:  "unavailable",
@@ -333,16 +196,13 @@ func (f *fallbackClient) GetModels(_ context.Context) ([]BackendModel, error) {
 	return []BackendModel{}, nil
 }
 
-// NewAIBackendClient 根据配置创建 AI 后端客户端
-// protocol=grpc 时使用 gRPC 客户端，否则使用 HTTP；endpoint 为空时返回降级客户端。
+// NewAIBackendClient 根据配置创建 AI 后端客户端（gRPC）
+// endpoint 为空时返回降级客户端。
 func NewAIBackendClient(cfg *config.AIConfig) AIBackendClient {
 	if cfg.Endpoint == "" {
 		return NewFallbackClient()
 	}
-	if cfg.Protocol == "grpc" {
-		return NewGRPCClient(cfg)
-	}
-	return NewHTTPClient(cfg)
+	return NewGRPCClient(cfg)
 }
 
 // --- gRPC 客户端（对齐 proto CityTraceAI service）---
@@ -427,17 +287,7 @@ func (g *grpcClient) ProcessAudio(ctx context.Context, req *ProcessAudioRequest)
 }
 
 func (g *grpcClient) GenerateStory(ctx context.Context, req *GenerateStoryRequest) (*GenerateStoryResponse, error) {
-	pbMoments := make([]*pb.Moment, len(req.Moments))
-	for i, m := range req.Moments {
-		pbMoments[i] = &pb.Moment{
-			Type:         m.Type,
-			Timestamp:    m.Timestamp,
-			LocationName: m.LocationName,
-			ContentText:  m.ContentText,
-			ImageUrl:     m.ImageURL,
-			ImageDesc:    m.ImageDesc,
-		}
-	}
+	pbMoments := buildPBMoments(req.Moments)
 
 	pbResp, err := g.client.GenerateStory(ctx, &pb.StoryRequest{
 		Moments:      pbMoments,
@@ -452,6 +302,68 @@ func (g *grpcClient) GenerateStory(ctx context.Context, req *GenerateStoryReques
 		Title:    cleanAIResponse(pbResp.Title),
 		Body:     cleanAIResponse(pbResp.Body),
 		Hashtags: pbResp.Hashtags,
+	}, nil
+}
+
+func (g *grpcClient) GenerateStoryStream(ctx context.Context, req *GenerateStoryRequest) (<-chan *StoryStreamChunk, error) {
+	pbMoments := buildPBMoments(req.Moments)
+
+	stream, err := g.client.GenerateStoryStream(ctx, &pb.StoryRequest{
+		Moments:      pbMoments,
+		Style:        req.Style,
+		CustomPrompt: req.CustomPrompt,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("grpc generate story stream: %w", err)
+	}
+
+	ch := make(chan *StoryStreamChunk, 8)
+	go func() {
+		defer close(ch)
+		for {
+			pbChunk, err := stream.Recv()
+			if err != nil {
+				ch <- &StoryStreamChunk{Err: err}
+				return
+			}
+			ch <- &StoryStreamChunk{
+				Type:      pbChunk.ChunkType,
+				Title:     cleanAIResponse(pbChunk.Title),
+				BodyToken: pbChunk.BodyToken,
+				Body:      cleanAIResponse(pbChunk.Body),
+				Hashtags:  pbChunk.Hashtags,
+			}
+		}
+	}()
+	return ch, nil
+}
+
+func (g *grpcClient) SummarizeTrip(ctx context.Context, req *TripSummarizeRequest) (*TripSummarizeResponse, error) {
+	pbMoments := buildPBMoments(req.Moments)
+
+	pbResp, err := g.client.SummarizeTrip(ctx, &pb.TripSummarizeRequest{
+		Moments: pbMoments,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("grpc summarize trip: %w", err)
+	}
+
+	return &TripSummarizeResponse{
+		Summary: pbResp.Summary,
+	}, nil
+}
+
+func (g *grpcClient) AnalyzeProfile(ctx context.Context, req *ProfileRequest) (*ProfileResponse, error) {
+	pbResp, err := g.client.AnalyzeProfile(ctx, &pb.ProfileRequest{
+		TripSummaries: req.TripSummaries,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("grpc analyze profile: %w", err)
+	}
+
+	return &ProfileResponse{
+		Evaluation: pbResp.Evaluation,
+		Tags:       pbResp.Tags,
 	}, nil
 }
 
@@ -527,6 +439,79 @@ func (m *mockClient) GenerateStory(ctx context.Context, _ *GenerateStoryRequest)
 	}, nil
 }
 
+func (m *mockClient) GenerateStoryStream(ctx context.Context, _ *GenerateStoryRequest) (<-chan *StoryStreamChunk, error) {
+	ch := make(chan *StoryStreamChunk, 8)
+	go func() {
+		defer close(ch)
+		defer func() { recover() }()
+
+		// METADATA
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(500 * time.Millisecond):
+		}
+		ch <- &StoryStreamChunk{
+			Type:     pb.StoryChunkType_METADATA,
+			Title:    "城市漫步记",
+			Hashtags: []string{"城市探索", "漫步", "旅行日记"},
+		}
+
+		// BODY_TOKENs
+		tokens := []string{"这", "是", "一段", "美好", "的", "城市", "探索", "之旅", "。", "从清晨", "到黄昏", "，", "我们", "穿行", "在", "陌生", "而", "熟悉", "的", "街道", "上..."}
+		for _, token := range tokens {
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(80 * time.Millisecond):
+			}
+			ch <- &StoryStreamChunk{
+				Type:      pb.StoryChunkType_BODY_TOKEN,
+				BodyToken: token,
+			}
+		}
+
+		// COMPLETE
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(200 * time.Millisecond):
+		}
+		ch <- &StoryStreamChunk{
+			Type:     pb.StoryChunkType_COMPLETE,
+			Title:    "城市漫步记",
+			Body:     "这是一段美好的城市探索之旅。从清晨到黄昏，我们穿行在陌生而熟悉的街道上...",
+			Hashtags: []string{"城市探索", "漫步", "旅行日记"},
+		}
+	}()
+	return ch, nil
+}
+
+func (m *mockClient) SummarizeTrip(ctx context.Context, _ *TripSummarizeRequest) (*TripSummarizeResponse, error) {
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-time.After(2000 * time.Millisecond):
+	}
+
+	return &TripSummarizeResponse{
+		Summary: "这次行程途径多个城市地标，以步行和地铁为主要交通方式，天气整体晴好，情绪积极。",
+	}, nil
+}
+
+func (m *mockClient) AnalyzeProfile(ctx context.Context, _ *ProfileRequest) (*ProfileResponse, error) {
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-time.After(1500 * time.Millisecond):
+	}
+
+	return &ProfileResponse{
+		Evaluation: "你是一个热爱城市探索的旅行者，偏好文化景点和美食体验，行程节奏适中。",
+		Tags:       []string{"城市探索", "文化爱好者", "美食达人", "节奏适中"},
+	}, nil
+}
+
 func (m *mockClient) GetStatus(_ context.Context) (*BackendStatus, error) {
 	return &BackendStatus{
 		Status:     "available",
@@ -548,6 +533,24 @@ func (m *mockClient) GetModels(_ context.Context) ([]BackendModel, error) {
 	}, nil
 }
 
+// --- 工具函数 ---
+
+// buildPBMoments 将 StoryMoment 切片转换为 proto Moment 切片
+func buildPBMoments(moments []StoryMoment) []*pb.Moment {
+	pbMoments := make([]*pb.Moment, len(moments))
+	for i, m := range moments {
+		pbMoments[i] = &pb.Moment{
+			Type:         m.Type,
+			Timestamp:    m.Timestamp,
+			LocationName: m.LocationName,
+			ContentText:  m.ContentText,
+			ImageUrl:     m.ImageURL,
+			ImageDesc:    m.ImageDesc,
+		}
+	}
+	return pbMoments
+}
+
 // cleanAIResponse 清理 AI 返回的数据，处理转义字符和分隔符
 func cleanAIResponse(text string) string {
 	if text == "" {
@@ -566,9 +569,9 @@ func cleanAIResponse(text string) string {
 	re3 := regexp.MustCompile(`>{2,}`)
 	text = re3.ReplaceAllString(text, "\n\n")
 
-	text = strings.ReplaceAll(text, `\u003c`, "<")
-	text = strings.ReplaceAll(text, `\u003e`, ">")
-	text = strings.ReplaceAll(text, `\u0026`, "&")
+	text = strings.ReplaceAll(text, "\\u003c", "<")
+	text = strings.ReplaceAll(text, "\\u003e", ">")
+	text = strings.ReplaceAll(text, "\\u0026", "&")
 
 	text = strings.ReplaceAll(text, `,"`, "\n\n")
 	text = strings.ReplaceAll(text, `",`, "\n\n")

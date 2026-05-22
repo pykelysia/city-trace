@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package citytrace;
 
+option go_package = "city-trace/proto/generated";
+
 // CityTrace AI 分析服务
 service CityTraceAI {
   // [Fast] 视觉流：上传图片URL，返回 标签 和 描述
@@ -15,6 +17,12 @@ service CityTraceAI {
 
   // [Slow] 游记生成流 - 流式版本：逐 token 返回正文内容
   rpc GenerateStoryStream (StoryRequest) returns (stream StoryStreamResponse);
+
+  // [Fast] 行程总结：将单次行程的 Moments 压缩为一段高密度摘要
+  rpc SummarizeTrip (TripSummarizeRequest) returns (TripSummarizeResponse);
+
+  // [Fast] 行程档案评价：基于多次行程摘要，给出个性化评价
+  rpc AnalyzeProfile (ProfileRequest) returns (ProfileResponse);
 }
 
 // --- 请求与响应定义 ---
@@ -77,4 +85,23 @@ message StoryStreamResponse {
   string body_token = 3;        // BODY_TOKEN 时的单 token
   string body = 4;              // COMPLETE 时的完整正文
   repeated string hashtags = 5; // METADATA / COMPLETE 时填充
+}
+
+// --- 行程总结与档案评价 ---
+
+message TripSummarizeRequest {
+  repeated Moment moments = 1;  // 单次行程的 Moments
+}
+
+message TripSummarizeResponse {
+  string summary = 1;           // 压缩后的行程摘要文本
+}
+
+message ProfileRequest {
+  repeated string trip_summaries = 1;  // 多次行程的摘要文本（来自 SummarizeTrip 的输出）
+}
+
+message ProfileResponse {
+  string evaluation = 1;          // 一句多元角度的评价语
+  repeated string tags = 2;       // 行程特征标签
 }

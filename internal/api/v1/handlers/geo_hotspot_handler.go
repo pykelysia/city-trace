@@ -9,17 +9,19 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"city-trace/internal/api/v1/middleware"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
 	"city-trace/pkg/response"
 )
 
 // GeoHotspotHandler 地理热点 HTTP 处理器
 type GeoHotspotHandler struct {
+	logger         *monitoring.Logger
 	hotspotService service.HotspotService
 }
 
 // NewGeoHotspotHandler 创建地理热点处理器
-func NewGeoHotspotHandler(hotspotService service.HotspotService) *GeoHotspotHandler {
+func NewGeoHotspotHandler(logger *monitoring.Logger, hotspotService service.HotspotService) *GeoHotspotHandler {
 	return &GeoHotspotHandler{hotspotService: hotspotService}
 }
 

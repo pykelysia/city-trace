@@ -8,17 +8,19 @@ import (
 
 	"city-trace/internal/api/v1/middleware"
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
 	"city-trace/pkg/response"
 )
 
 // TrajectoryHandler 轨迹管理 HTTP 处理器
 type TrajectoryHandler struct {
+	logger            *monitoring.Logger
 	trajectoryService service.TrajectoryService
 }
 
 // NewTrajectoryHandler 创建轨迹处理器
-func NewTrajectoryHandler(trajectoryService service.TrajectoryService) *TrajectoryHandler {
+func NewTrajectoryHandler(logger *monitoring.Logger, trajectoryService service.TrajectoryService) *TrajectoryHandler {
 	return &TrajectoryHandler{trajectoryService: trajectoryService}
 }
 

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"city-trace/internal/domain/models"
+	ai "city-trace/internal/service/ai"
 )
 
 // AIService AI 服务模块接口
@@ -27,6 +28,12 @@ type AIService interface {
 	ListTasks(ctx context.Context, userID string, page, size int) (*TaskListResponse, error)
 	// GetTaskStats 获取用户的任务统计
 	GetTaskStats(ctx context.Context, userID string) (*TaskStatsResponse, error)
+	// SummarizeTrip 同步生成行程摘要（将 Moments 压缩为高密度摘要）
+	SummarizeTrip(ctx context.Context, userID, journeyID string) (*TripSummarizeResponse, error)
+	// AnalyzeProfile 同步生成行程档案评价（基于多次行程摘要）
+	AnalyzeProfile(ctx context.Context, userID string) (*ProfileAnalyzeResponse, error)
+	// GenerateNoteStream 流式生成游记，返回 chunk channel 供 SSE 推送
+	GenerateNoteStream(ctx context.Context, userID, journeyID, style, prompt string) (<-chan *ai.StoryStreamChunk, error)
 }
 
 // --- DTOs ---
@@ -97,4 +104,15 @@ type StatusResponse struct {
 	Version    string `json:"version"`
 	Uptime     string `json:"uptime"`
 	QueueDepth int    `json:"queueDepth"`
+}
+
+// TripSummarizeResponse 行程摘要响应
+type TripSummarizeResponse struct {
+	Summary string `json:"summary"`
+}
+
+// ProfileAnalyzeResponse 行程档案评价响应
+type ProfileAnalyzeResponse struct {
+	Evaluation string   `json:"evaluation"`
+	Tags       []string `json:"tags"`
 }

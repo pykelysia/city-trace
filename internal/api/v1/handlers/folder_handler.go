@@ -7,17 +7,19 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"city-trace/internal/api/v1/middleware"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
 	"city-trace/pkg/response"
 )
 
 // FolderHandler 文件夹管理 HTTP 处理器
 type FolderHandler struct {
+	logger        *monitoring.Logger
 	folderService service.FolderService
 }
 
-func NewFolderHandler(folderService service.FolderService) *FolderHandler {
-	return &FolderHandler{folderService: folderService}
+func NewFolderHandler(logger *monitoring.Logger, folderService service.FolderService) *FolderHandler {
+	return &FolderHandler{logger: logger, folderService: folderService}
 }
 
 // Create 创建文件夹 POST /api/v1/journey/folder

@@ -45,7 +45,6 @@ func SetupTrajectoryRoutes(router *gin.RouterGroup, handler *handlers.Trajectory
 		legacy.DELETE("/:trajectory_id", handler.Delete)
 		legacy.POST("/:trajectory_id/points", handler.AddPoint)
 		legacy.GET("/:trajectory_id/points", handler.GetPoints)
-		legacy.GET("/:trajectory_id/points", handler.GetPoints)
 	}
 }
 

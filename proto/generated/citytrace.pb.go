@@ -567,6 +567,190 @@ func (x *StoryStreamResponse) GetHashtags() []string {
 	return nil
 }
 
+type TripSummarizeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Moments       []*Moment              `protobuf:"bytes,1,rep,name=moments,proto3" json:"moments,omitempty"` // 单次行程的 Moments
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TripSummarizeRequest) Reset() {
+	*x = TripSummarizeRequest{}
+	mi := &file_proto_generated_citytrace_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TripSummarizeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TripSummarizeRequest) ProtoMessage() {}
+
+func (x *TripSummarizeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_generated_citytrace_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TripSummarizeRequest.ProtoReflect.Descriptor instead.
+func (*TripSummarizeRequest) Descriptor() ([]byte, []int) {
+	return file_proto_generated_citytrace_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *TripSummarizeRequest) GetMoments() []*Moment {
+	if x != nil {
+		return x.Moments
+	}
+	return nil
+}
+
+type TripSummarizeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Summary       string                 `protobuf:"bytes,1,opt,name=summary,proto3" json:"summary,omitempty"` // 压缩后的行程摘要文本
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TripSummarizeResponse) Reset() {
+	*x = TripSummarizeResponse{}
+	mi := &file_proto_generated_citytrace_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TripSummarizeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TripSummarizeResponse) ProtoMessage() {}
+
+func (x *TripSummarizeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_generated_citytrace_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TripSummarizeResponse.ProtoReflect.Descriptor instead.
+func (*TripSummarizeResponse) Descriptor() ([]byte, []int) {
+	return file_proto_generated_citytrace_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *TripSummarizeResponse) GetSummary() string {
+	if x != nil {
+		return x.Summary
+	}
+	return ""
+}
+
+type ProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TripSummaries []string               `protobuf:"bytes,1,rep,name=trip_summaries,json=tripSummaries,proto3" json:"trip_summaries,omitempty"` // 多次行程的摘要文本（来自 SummarizeTrip 的输出）
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProfileRequest) Reset() {
+	*x = ProfileRequest{}
+	mi := &file_proto_generated_citytrace_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProfileRequest) ProtoMessage() {}
+
+func (x *ProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_generated_citytrace_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProfileRequest.ProtoReflect.Descriptor instead.
+func (*ProfileRequest) Descriptor() ([]byte, []int) {
+	return file_proto_generated_citytrace_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ProfileRequest) GetTripSummaries() []string {
+	if x != nil {
+		return x.TripSummaries
+	}
+	return nil
+}
+
+type ProfileResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Evaluation    string                 `protobuf:"bytes,1,opt,name=evaluation,proto3" json:"evaluation,omitempty"` // 一句多元角度的评价语
+	Tags          []string               `protobuf:"bytes,2,rep,name=tags,proto3" json:"tags,omitempty"`             // 行程特征标签
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProfileResponse) Reset() {
+	*x = ProfileResponse{}
+	mi := &file_proto_generated_citytrace_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProfileResponse) ProtoMessage() {}
+
+func (x *ProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_generated_citytrace_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProfileResponse.ProtoReflect.Descriptor instead.
+func (*ProfileResponse) Descriptor() ([]byte, []int) {
+	return file_proto_generated_citytrace_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ProfileResponse) GetEvaluation() string {
+	if x != nil {
+		return x.Evaluation
+	}
+	return ""
+}
+
+func (x *ProfileResponse) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
 var File_proto_generated_citytrace_proto protoreflect.FileDescriptor
 
 const file_proto_generated_citytrace_proto_rawDesc = "" +
@@ -611,17 +795,30 @@ const file_proto_generated_citytrace_proto_rawDesc = "" +
 	"\n" +
 	"body_token\x18\x03 \x01(\tR\tbodyToken\x12\x12\n" +
 	"\x04body\x18\x04 \x01(\tR\x04body\x12\x1a\n" +
-	"\bhashtags\x18\x05 \x03(\tR\bhashtags*<\n" +
+	"\bhashtags\x18\x05 \x03(\tR\bhashtags\"C\n" +
+	"\x14TripSummarizeRequest\x12+\n" +
+	"\amoments\x18\x01 \x03(\v2\x11.citytrace.MomentR\amoments\"1\n" +
+	"\x15TripSummarizeResponse\x12\x18\n" +
+	"\asummary\x18\x01 \x01(\tR\asummary\"7\n" +
+	"\x0eProfileRequest\x12%\n" +
+	"\x0etrip_summaries\x18\x01 \x03(\tR\rtripSummaries\"E\n" +
+	"\x0fProfileResponse\x12\x1e\n" +
+	"\n" +
+	"evaluation\x18\x01 \x01(\tR\n" +
+	"evaluation\x12\x12\n" +
+	"\x04tags\x18\x02 \x03(\tR\x04tags*<\n" +
 	"\x0eStoryChunkType\x12\x0e\n" +
 	"\n" +
 	"BODY_TOKEN\x10\x00\x12\f\n" +
 	"\bMETADATA\x10\x01\x12\f\n" +
-	"\bCOMPLETE\x10\x022\xa9\x02\n" +
+	"\bCOMPLETE\x10\x022\xc6\x03\n" +
 	"\vCityTraceAI\x12A\n" +
 	"\fProcessImage\x12\x17.citytrace.ImageRequest\x1a\x18.citytrace.ImageResponse\x12A\n" +
 	"\fProcessAudio\x12\x17.citytrace.AudioRequest\x1a\x18.citytrace.AudioResponse\x12B\n" +
 	"\rGenerateStory\x12\x17.citytrace.StoryRequest\x1a\x18.citytrace.StoryResponse\x12P\n" +
-	"\x13GenerateStoryStream\x12\x17.citytrace.StoryRequest\x1a\x1e.citytrace.StoryStreamResponse0\x01b\x06proto3"
+	"\x13GenerateStoryStream\x12\x17.citytrace.StoryRequest\x1a\x1e.citytrace.StoryStreamResponse0\x01\x12R\n" +
+	"\rSummarizeTrip\x12\x1f.citytrace.TripSummarizeRequest\x1a .citytrace.TripSummarizeResponse\x12G\n" +
+	"\x0eAnalyzeProfile\x12\x19.citytrace.ProfileRequest\x1a\x1a.citytrace.ProfileResponseB\x1cZ\x1acity-trace/proto/generatedb\x06proto3"
 
 var (
 	file_proto_generated_citytrace_proto_rawDescOnce sync.Once
@@ -636,34 +833,43 @@ func file_proto_generated_citytrace_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_generated_citytrace_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_generated_citytrace_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_proto_generated_citytrace_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_proto_generated_citytrace_proto_goTypes = []any{
-	(StoryChunkType)(0),         // 0: citytrace.StoryChunkType
-	(*ImageRequest)(nil),        // 1: citytrace.ImageRequest
-	(*ImageResponse)(nil),       // 2: citytrace.ImageResponse
-	(*AudioRequest)(nil),        // 3: citytrace.AudioRequest
-	(*AudioResponse)(nil),       // 4: citytrace.AudioResponse
-	(*Moment)(nil),              // 5: citytrace.Moment
-	(*StoryRequest)(nil),        // 6: citytrace.StoryRequest
-	(*StoryResponse)(nil),       // 7: citytrace.StoryResponse
-	(*StoryStreamResponse)(nil), // 8: citytrace.StoryStreamResponse
+	(StoryChunkType)(0),           // 0: citytrace.StoryChunkType
+	(*ImageRequest)(nil),          // 1: citytrace.ImageRequest
+	(*ImageResponse)(nil),         // 2: citytrace.ImageResponse
+	(*AudioRequest)(nil),          // 3: citytrace.AudioRequest
+	(*AudioResponse)(nil),         // 4: citytrace.AudioResponse
+	(*Moment)(nil),                // 5: citytrace.Moment
+	(*StoryRequest)(nil),          // 6: citytrace.StoryRequest
+	(*StoryResponse)(nil),         // 7: citytrace.StoryResponse
+	(*StoryStreamResponse)(nil),   // 8: citytrace.StoryStreamResponse
+	(*TripSummarizeRequest)(nil),  // 9: citytrace.TripSummarizeRequest
+	(*TripSummarizeResponse)(nil), // 10: citytrace.TripSummarizeResponse
+	(*ProfileRequest)(nil),        // 11: citytrace.ProfileRequest
+	(*ProfileResponse)(nil),       // 12: citytrace.ProfileResponse
 }
 var file_proto_generated_citytrace_proto_depIdxs = []int32{
-	5, // 0: citytrace.StoryRequest.moments:type_name -> citytrace.Moment
-	0, // 1: citytrace.StoryStreamResponse.chunk_type:type_name -> citytrace.StoryChunkType
-	1, // 2: citytrace.CityTraceAI.ProcessImage:input_type -> citytrace.ImageRequest
-	3, // 3: citytrace.CityTraceAI.ProcessAudio:input_type -> citytrace.AudioRequest
-	6, // 4: citytrace.CityTraceAI.GenerateStory:input_type -> citytrace.StoryRequest
-	6, // 5: citytrace.CityTraceAI.GenerateStoryStream:input_type -> citytrace.StoryRequest
-	2, // 6: citytrace.CityTraceAI.ProcessImage:output_type -> citytrace.ImageResponse
-	4, // 7: citytrace.CityTraceAI.ProcessAudio:output_type -> citytrace.AudioResponse
-	7, // 8: citytrace.CityTraceAI.GenerateStory:output_type -> citytrace.StoryResponse
-	8, // 9: citytrace.CityTraceAI.GenerateStoryStream:output_type -> citytrace.StoryStreamResponse
-	6, // [6:10] is the sub-list for method output_type
-	2, // [2:6] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	5,  // 0: citytrace.StoryRequest.moments:type_name -> citytrace.Moment
+	0,  // 1: citytrace.StoryStreamResponse.chunk_type:type_name -> citytrace.StoryChunkType
+	5,  // 2: citytrace.TripSummarizeRequest.moments:type_name -> citytrace.Moment
+	1,  // 3: citytrace.CityTraceAI.ProcessImage:input_type -> citytrace.ImageRequest
+	3,  // 4: citytrace.CityTraceAI.ProcessAudio:input_type -> citytrace.AudioRequest
+	6,  // 5: citytrace.CityTraceAI.GenerateStory:input_type -> citytrace.StoryRequest
+	6,  // 6: citytrace.CityTraceAI.GenerateStoryStream:input_type -> citytrace.StoryRequest
+	9,  // 7: citytrace.CityTraceAI.SummarizeTrip:input_type -> citytrace.TripSummarizeRequest
+	11, // 8: citytrace.CityTraceAI.AnalyzeProfile:input_type -> citytrace.ProfileRequest
+	2,  // 9: citytrace.CityTraceAI.ProcessImage:output_type -> citytrace.ImageResponse
+	4,  // 10: citytrace.CityTraceAI.ProcessAudio:output_type -> citytrace.AudioResponse
+	7,  // 11: citytrace.CityTraceAI.GenerateStory:output_type -> citytrace.StoryResponse
+	8,  // 12: citytrace.CityTraceAI.GenerateStoryStream:output_type -> citytrace.StoryStreamResponse
+	10, // 13: citytrace.CityTraceAI.SummarizeTrip:output_type -> citytrace.TripSummarizeResponse
+	12, // 14: citytrace.CityTraceAI.AnalyzeProfile:output_type -> citytrace.ProfileResponse
+	9,  // [9:15] is the sub-list for method output_type
+	3,  // [3:9] is the sub-list for method input_type
+	3,  // [3:3] is the sub-list for extension type_name
+	3,  // [3:3] is the sub-list for extension extendee
+	0,  // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_proto_generated_citytrace_proto_init() }
@@ -677,7 +883,7 @@ func file_proto_generated_citytrace_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_generated_citytrace_proto_rawDesc), len(file_proto_generated_citytrace_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   8,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

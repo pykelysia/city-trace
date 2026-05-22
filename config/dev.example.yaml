@@ -45,9 +45,6 @@ storage:
 ai:
   endpoint: "${AI_ENDPOINT:localhost:50051}"
   auth_token: "${AI_AUTH_TOKEN:}"
-  timeout_seconds: 30
-  max_retries: 3
-  fallback_url: ""
 
 geocoding:
   provider: "gaode"
@@ -65,6 +62,7 @@ weather:
 
 monitoring:
   log_level: "info"
+  log_file: ""
 
 rate_limiting:
   requests_per_minute: 100

@@ -7,17 +7,19 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"city-trace/internal/api/v1/middleware"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
 	"city-trace/pkg/response"
 )
 
 // MomentHandler 瞬间管理 HTTP 处理器
 type MomentHandler struct {
+	logger        *monitoring.Logger
 	momentService service.MomentService
 }
 
-func NewMomentHandler(momentService service.MomentService) *MomentHandler {
-	return &MomentHandler{momentService: momentService}
+func NewMomentHandler(logger *monitoring.Logger, momentService service.MomentService) *MomentHandler {
+	return &MomentHandler{logger: logger, momentService: momentService}
 }
 
 // Create 创建瞬间 POST /api/v1/journey/moment

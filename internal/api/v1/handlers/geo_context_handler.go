@@ -8,17 +8,19 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
 	"city-trace/pkg/response"
 )
 
 // GeoContextHandler 地理与上下文 HTTP 处理器
 type GeoContextHandler struct {
+	logger     *monitoring.Logger
 	ctxService *service.ContextService
 }
 
-func NewGeoContextHandler(ctxService *service.ContextService) *GeoContextHandler {
-	return &GeoContextHandler{ctxService: ctxService}
+func NewGeoContextHandler(logger *monitoring.Logger, ctxService *service.ContextService) *GeoContextHandler {
+	return &GeoContextHandler{logger: logger, ctxService: ctxService}
 }
 
 // GetGeoLocation GET /api/v1/context/geo

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
 	"city-trace/internal/service/journey"
 	"city-trace/pkg/response"
@@ -16,12 +17,13 @@ import (
 
 // trajectoryService 实现 TrajectoryService 接口
 type trajectoryService struct {
+	logger         *monitoring.Logger
 	trajectoryRepo *postgres.TrajectoryRepository
 	journeyRepo    *postgres.JourneyRepository
 }
 
 // NewTrajectoryService 创建轨迹服务实例
-func NewTrajectoryService(trajectoryRepo *postgres.TrajectoryRepository, journeyRepo *postgres.JourneyRepository) TrajectoryService {
+func NewTrajectoryService(logger *monitoring.Logger, trajectoryRepo *postgres.TrajectoryRepository, journeyRepo *postgres.JourneyRepository) TrajectoryService {
 	return &trajectoryService{
 		trajectoryRepo: trajectoryRepo,
 		journeyRepo:    journeyRepo,

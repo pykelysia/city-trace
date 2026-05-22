@@ -30,6 +30,13 @@ func SetupAIRoutes(router *gin.RouterGroup, aiHandler *handlers.AIHandler, parse
 			aiAuth.GET("/task/:task_id", aiHandler.GetTaskStatus)
 			aiAuth.GET("/tasks", aiHandler.ListTasks)
 			aiAuth.GET("/task/stats", aiHandler.GetTaskStats)
+
+			// 行程摘要与档案评价
+			aiAuth.POST("/summarize/trip", aiHandler.SummarizeTrip)
+			aiAuth.POST("/analyze/profile", aiHandler.AnalyzeProfile)
+
+			// 流式生成
+			aiAuth.POST("/generate/note/stream", aiHandler.GenerateNoteStream)
 		}
 	}
 }

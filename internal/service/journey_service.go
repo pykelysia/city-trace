@@ -9,19 +9,21 @@ import (
 	"time"
 
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
 	"city-trace/pkg/response"
 )
 
 // journeyService 实现 JourneyService 接口
 type journeyService struct {
+	logger         *monitoring.Logger
 	journeyRepo    *postgres.JourneyRepository
 	folderRepo     *postgres.FolderRepository
 	trajectoryRepo *postgres.TrajectoryRepository
 }
 
 // NewJourneyService 创建行程服务实例
-func NewJourneyService(journeyRepo *postgres.JourneyRepository, folderRepo *postgres.FolderRepository, trajectoryRepo *postgres.TrajectoryRepository) JourneyService {
+func NewJourneyService(logger *monitoring.Logger, journeyRepo *postgres.JourneyRepository, folderRepo *postgres.FolderRepository, trajectoryRepo *postgres.TrajectoryRepository) JourneyService {
 	return &journeyService{journeyRepo: journeyRepo, folderRepo: folderRepo, trajectoryRepo: trajectoryRepo}
 }
 

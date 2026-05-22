@@ -7,17 +7,19 @@ import (
 
 	"city-trace/internal/api/v1/middleware"
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
 	"city-trace/pkg/response"
 )
 
 // AuthHandler 用户认证 HTTP 处理器
 type AuthHandler struct {
+	logger      *monitoring.Logger
 	authService service.AuthService
 }
 
-func NewAuthHandler(authService service.AuthService) *AuthHandler {
-	return &AuthHandler{authService: authService}
+func NewAuthHandler(logger *monitoring.Logger, authService service.AuthService) *AuthHandler {
+	return &AuthHandler{logger: logger, authService: authService}
 }
 
 // Register 用户注册 POST /api/v1/user/register

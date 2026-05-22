@@ -7,17 +7,19 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"city-trace/internal/api/v1/middleware"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
 	"city-trace/pkg/response"
 )
 
 // JourneyHandler 行程管理 HTTP 处理器
 type JourneyHandler struct {
+	logger         *monitoring.Logger
 	journeyService service.JourneyService
 }
 
-func NewJourneyHandler(journeyService service.JourneyService) *JourneyHandler {
-	return &JourneyHandler{journeyService: journeyService}
+func NewJourneyHandler(logger *monitoring.Logger, journeyService service.JourneyService) *JourneyHandler {
+	return &JourneyHandler{logger: logger, journeyService: journeyService}
 }
 
 // Create 创建行程 POST /api/v1/journey

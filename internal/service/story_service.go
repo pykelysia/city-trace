@@ -7,12 +7,14 @@ import (
 	"time"
 
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
 	"city-trace/pkg/response"
 )
 
 // storyService 实现 StoryService 接口
 type storyService struct {
+	logger          *monitoring.Logger
 	storyRepo       *postgres.StoryRepository
 	storyMomentRepo *postgres.StoryMomentRepository
 	journeyRepo     *postgres.JourneyRepository
@@ -21,6 +23,7 @@ type storyService struct {
 
 // NewStoryService 创建游记服务实例
 func NewStoryService(
+	logger *monitoring.Logger,
 	storyRepo *postgres.StoryRepository,
 	storyMomentRepo *postgres.StoryMomentRepository,
 	journeyRepo *postgres.JourneyRepository,

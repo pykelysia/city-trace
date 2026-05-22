@@ -23,6 +23,8 @@ const (
 	CityTraceAI_ProcessAudio_FullMethodName        = "/citytrace.CityTraceAI/ProcessAudio"
 	CityTraceAI_GenerateStory_FullMethodName       = "/citytrace.CityTraceAI/GenerateStory"
 	CityTraceAI_GenerateStoryStream_FullMethodName = "/citytrace.CityTraceAI/GenerateStoryStream"
+	CityTraceAI_SummarizeTrip_FullMethodName       = "/citytrace.CityTraceAI/SummarizeTrip"
+	CityTraceAI_AnalyzeProfile_FullMethodName      = "/citytrace.CityTraceAI/AnalyzeProfile"
 )
 
 // CityTraceAIClient is the client API for CityTraceAI service.
@@ -39,6 +41,10 @@ type CityTraceAIClient interface {
 	GenerateStory(ctx context.Context, in *StoryRequest, opts ...grpc.CallOption) (*StoryResponse, error)
 	// [Slow] 游记生成流 - 流式版本：逐 token 返回正文内容
 	GenerateStoryStream(ctx context.Context, in *StoryRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[StoryStreamResponse], error)
+	// [Fast] 行程总结：将单次行程的 Moments 压缩为一段高密度摘要
+	SummarizeTrip(ctx context.Context, in *TripSummarizeRequest, opts ...grpc.CallOption) (*TripSummarizeResponse, error)
+	// [Fast] 行程档案评价：基于多次行程摘要，给出个性化评价
+	AnalyzeProfile(ctx context.Context, in *ProfileRequest, opts ...grpc.CallOption) (*ProfileResponse, error)
 }
 
 type cityTraceAIClient struct {
@@ -98,6 +104,26 @@ func (c *cityTraceAIClient) GenerateStoryStream(ctx context.Context, in *StoryRe
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type CityTraceAI_GenerateStoryStreamClient = grpc.ServerStreamingClient[StoryStreamResponse]
 
+func (c *cityTraceAIClient) SummarizeTrip(ctx context.Context, in *TripSummarizeRequest, opts ...grpc.CallOption) (*TripSummarizeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TripSummarizeResponse)
+	err := c.cc.Invoke(ctx, CityTraceAI_SummarizeTrip_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cityTraceAIClient) AnalyzeProfile(ctx context.Context, in *ProfileRequest, opts ...grpc.CallOption) (*ProfileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ProfileResponse)
+	err := c.cc.Invoke(ctx, CityTraceAI_AnalyzeProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CityTraceAIServer is the server API for CityTraceAI service.
 // All implementations must embed UnimplementedCityTraceAIServer
 // for forward compatibility.
@@ -112,6 +138,10 @@ type CityTraceAIServer interface {
 	GenerateStory(context.Context, *StoryRequest) (*StoryResponse, error)
 	// [Slow] 游记生成流 - 流式版本：逐 token 返回正文内容
 	GenerateStoryStream(*StoryRequest, grpc.ServerStreamingServer[StoryStreamResponse]) error
+	// [Fast] 行程总结：将单次行程的 Moments 压缩为一段高密度摘要
+	SummarizeTrip(context.Context, *TripSummarizeRequest) (*TripSummarizeResponse, error)
+	// [Fast] 行程档案评价：基于多次行程摘要，给出个性化评价
+	AnalyzeProfile(context.Context, *ProfileRequest) (*ProfileResponse, error)
 	mustEmbedUnimplementedCityTraceAIServer()
 }
 
@@ -133,6 +163,12 @@ func (UnimplementedCityTraceAIServer) GenerateStory(context.Context, *StoryReque
 }
 func (UnimplementedCityTraceAIServer) GenerateStoryStream(*StoryRequest, grpc.ServerStreamingServer[StoryStreamResponse]) error {
 	return status.Error(codes.Unimplemented, "method GenerateStoryStream not implemented")
+}
+func (UnimplementedCityTraceAIServer) SummarizeTrip(context.Context, *TripSummarizeRequest) (*TripSummarizeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SummarizeTrip not implemented")
+}
+func (UnimplementedCityTraceAIServer) AnalyzeProfile(context.Context, *ProfileRequest) (*ProfileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AnalyzeProfile not implemented")
 }
 func (UnimplementedCityTraceAIServer) mustEmbedUnimplementedCityTraceAIServer() {}
 func (UnimplementedCityTraceAIServer) testEmbeddedByValue()                     {}
@@ -220,6 +256,42 @@ func _CityTraceAI_GenerateStoryStream_Handler(srv interface{}, stream grpc.Serve
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type CityTraceAI_GenerateStoryStreamServer = grpc.ServerStreamingServer[StoryStreamResponse]
 
+func _CityTraceAI_SummarizeTrip_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TripSummarizeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CityTraceAIServer).SummarizeTrip(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CityTraceAI_SummarizeTrip_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CityTraceAIServer).SummarizeTrip(ctx, req.(*TripSummarizeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CityTraceAI_AnalyzeProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CityTraceAIServer).AnalyzeProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CityTraceAI_AnalyzeProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CityTraceAIServer).AnalyzeProfile(ctx, req.(*ProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CityTraceAI_ServiceDesc is the grpc.ServiceDesc for CityTraceAI service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -238,6 +310,14 @@ var CityTraceAI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GenerateStory",
 			Handler:    _CityTraceAI_GenerateStory_Handler,
+		},
+		{
+			MethodName: "SummarizeTrip",
+			Handler:    _CityTraceAI_SummarizeTrip_Handler,
+		},
+		{
+			MethodName: "AnalyzeProfile",
+			Handler:    _CityTraceAI_AnalyzeProfile_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

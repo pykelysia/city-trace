@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/infrastructure/storage"
 	"city-trace/internal/repository/redis"
 	"city-trace/pkg/config"
@@ -36,13 +37,14 @@ var AllowedDocumentExts = map[string]bool{
 
 // storageService 实现 StorageService 接口
 type storageService struct {
+	logger    *monitoring.Logger
 	fileCache *redis.FileCache
 	storage   storage.StorageClient
 	cfg       *config.StorageConfig
 }
 
 // NewStorageService 创建文件存储服务
-func NewStorageService(fileCache *redis.FileCache, storageClient storage.StorageClient, cfg *config.StorageConfig) StorageService {
+func NewStorageService(logger *monitoring.Logger, fileCache *redis.FileCache, storageClient storage.StorageClient, cfg *config.StorageConfig) StorageService {
 	return &storageService{
 		fileCache: fileCache,
 		storage:   storageClient,

@@ -9,12 +9,14 @@ import (
 	"time"
 
 	"city-trace/internal/domain/models"
+	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
 	"city-trace/pkg/response"
 )
 
 // momentService 实现 MomentService 接口
 type momentService struct {
+	logger          *monitoring.Logger
 	momentRepo      *postgres.MomentRepository
 	journeyRepo     *postgres.JourneyRepository
 	storageService  StorageService
@@ -22,6 +24,7 @@ type momentService struct {
 
 // NewMomentService 创建瞬间服务实例
 func NewMomentService(
+	logger *monitoring.Logger,
 	momentRepo *postgres.MomentRepository,
 	journeyRepo *postgres.JourneyRepository,
 	storageService StorageService,

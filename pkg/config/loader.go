@@ -120,8 +120,7 @@ func setDefaults() {
 	viper.SetDefault("storage.use_ssl", false)
 	viper.SetDefault("storage.max_file_size_mb", 10)
 
-	viper.SetDefault("ai.timeout_seconds", 30)
-	viper.SetDefault("ai.max_retries", 3)
+	viper.SetDefault("ai.endpoint", "")
 
 	viper.SetDefault("geocoding.cache_ttl_minutes", 60)
 	viper.SetDefault("geocoding.cache.geocode_ttl", 60*time.Minute)
@@ -133,6 +132,7 @@ func setDefaults() {
 	viper.SetDefault("weather.cache_ttl_minutes", 30)
 
 	viper.SetDefault("monitoring.log_level", "info")
+	viper.SetDefault("monitoring.log_file", "")
 
 	viper.SetDefault("rate_limiting.requests_per_minute", 100)
 	viper.SetDefault("rate_limiting.window_duration", "1m")
