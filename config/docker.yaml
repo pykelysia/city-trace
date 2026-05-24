@@ -46,10 +46,6 @@ ai:
   endpoint: "${AI_ENDPOINT:ai-service:50051}"
   auth_token: "${AI_AUTH_TOKEN:}"
 
-geo_calculator:
-  earth_radius_km: 6371.0
-  default_search_radius_km: 5.0
-
 geocoding:
   provider: "gaode"
   api_key: "${GAODE_API_KEY:}"
@@ -76,49 +72,8 @@ rate_limiting:
   requests_per_minute: 200
   window_duration: "1m"
 
-websocket:
-  read_buffer_size: 1024
-  write_buffer_size: 1024
-  cleanup_interval: "30s"
-  heartbeat_timeout: "60s"
-  heartbeat_interval: "30s"
-
-
-trajectory:
-  stop_detection:
-    min_duration: "5m"
-    max_radius_meters: 100
-  simplification:
-    douglas_peucker_epsilon: 0.0001
-  batch_upload:
-    max_batch_size: 1000
-    min_batch_size: 2
-    max_accuracy_meters: 50
-    max_speed_mps: 100
-    max_timestamp_age_days: 7
-    async_stats_update: true
-  processing:
-    kalman_filter_enabled: true
-    kalman_max_deviation_meters: 100
-    outlier_detection_enabled: true
-    max_angle_diff_degrees: 60
-    max_speed_diff_mps: 50
-    max_distance_ratio: 10
-
 ai_queue:
   task_timeout: "5m"
   retry_delay: "30s"
   health_check_interval: "30s"
   batch_size: 10
-
-user_behavior:
-  query_limits:
-    user_history_limit: 20
-    max_query_limit: 100
-
-features:
-  enable_story_moment_link: false
-
-pagination:
-  default_page_size: 10
-  max_page_size: 1000

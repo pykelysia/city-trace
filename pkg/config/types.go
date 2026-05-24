@@ -12,17 +12,11 @@ type Config struct {
 	Auth          AuthConfig          `mapstructure:"auth"`
 	Storage       StorageConfig       `mapstructure:"storage"`
 	AI            AIConfig            `mapstructure:"ai"`
-	GeoCalculator GeoCalculatorConfig `mapstructure:"geo_calculator"`
-	Geocoding     GeocodingConfig     `mapstructure:"geocoding"`
-	Weather       WeatherConfig       `mapstructure:"weather"`
-	Monitoring    MonitoringConfig    `mapstructure:"monitoring"`
-	RateLimit     RateLimitConfig     `mapstructure:"rate_limiting"`
-	WebSocket     WebSocketConfig     `mapstructure:"websocket"`
-	Pagination    PaginationConfig    `mapstructure:"pagination"`
-	Trajectory    TrajectoryConfig    `mapstructure:"trajectory"`
-	AIQueue       AIQueueConfig       `mapstructure:"ai_queue"`
-	UserBehavior  UserBehaviorConfig  `mapstructure:"user_behavior"`
-	Features      FeatureFlags        `mapstructure:"features"`
+	Geocoding  GeocodingConfig  `mapstructure:"geocoding"`
+	Weather    WeatherConfig    `mapstructure:"weather"`
+	Monitoring MonitoringConfig `mapstructure:"monitoring"`
+	RateLimit  RateLimitConfig  `mapstructure:"rate_limiting"`
+	AIQueue    AIQueueConfig    `mapstructure:"ai_queue"`
 }
 
 // ServerConfig HTTP 服务器配置
@@ -85,12 +79,6 @@ type AIConfig struct {
 	AuthToken string `mapstructure:"auth_token"`
 }
 
-// GeoCalculatorConfig 地理计算（距离、方位等）配置
-type GeoCalculatorConfig struct {
-	EarthRadiusKm   float64 `mapstructure:"earth_radius_km"`
-	DefaultSearchKm float64 `mapstructure:"default_search_radius_km"`
-}
-
 // GeocodingConfig 地理编码（高德/百度地图）API 配置
 type GeocodingConfig struct {
 	Provider        string              `mapstructure:"provider"`
@@ -119,66 +107,14 @@ type WeatherConfig struct {
 
 // MonitoringConfig 监控和日志配置
 type MonitoringConfig struct {
-	TracingEndpoint string `mapstructure:"tracing_endpoint"`
-	MetricsEndpoint string `mapstructure:"metrics_endpoint"`
-	LogLevel        string `mapstructure:"log_level"`
-	LogFile         string `mapstructure:"log_file"` // 日志文件路径，为空则输出到 stdout
+	LogLevel string `mapstructure:"log_level"`
+	LogFile  string `mapstructure:"log_file"` // 日志文件路径，为空则输出到 stdout
 }
 
 // RateLimitConfig API 速率限制配置
 type RateLimitConfig struct {
 	RequestsPerMinute int    `mapstructure:"requests_per_minute"`
 	WindowDuration    string `mapstructure:"window_duration"`
-}
-
-// WebSocketConfig 实时通信配置
-type WebSocketConfig struct {
-	ReadBufferSize    int    `mapstructure:"read_buffer_size"`
-	WriteBufferSize   int    `mapstructure:"write_buffer_size"`
-	CleanupInterval   string `mapstructure:"cleanup_interval"`   // 离线客户端清理
-	HeartbeatTimeout  string `mapstructure:"heartbeat_timeout"`  // 心跳超时断开
-	HeartbeatInterval string `mapstructure:"heartbeat_interval"` // 心跳发送间隔
-}
-
-// PaginationConfig 列表分页默认值配置
-type PaginationConfig struct {
-	DefaultPageSize int `mapstructure:"default_page_size"`
-	MaxPageSize     int `mapstructure:"max_page_size"`
-}
-
-// TrajectoryConfig 轨迹处理全链路配置
-type TrajectoryConfig struct {
-	StopDetection   TrajectoryStopDetection   `mapstructure:"stop_detection"`
-	Simplification  TrajectorySimplification  `mapstructure:"simplification"`  // DP 轨迹简化
-	BatchUpload     TrajectoryBatchUpload     `mapstructure:"batch_upload"`
-	Processing      TrajectoryProcessing      `mapstructure:"processing"`      // 滤波和异常检测
-}
-
-type TrajectoryStopDetection struct {
-	MinDuration     string  `mapstructure:"min_duration"`      // 停留最小时长
-	MaxRadiusMeters float64 `mapstructure:"max_radius_meters"` // 停留漂移半径
-}
-
-type TrajectorySimplification struct {
-	DouglasPeuckerEpsilon float64 `mapstructure:"douglas_peucker_epsilon"`
-}
-
-type TrajectoryBatchUpload struct {
-	MaxBatchSize        int     `mapstructure:"max_batch_size"`
-	MinBatchSize        int     `mapstructure:"min_batch_size"`
-	MaxAccuracyMeters   float64 `mapstructure:"max_accuracy_meters"`
-	MaxSpeedMps         float64 `mapstructure:"max_speed_mps"`          // 异常速度过滤
-	MaxTimestampAgeDays int     `mapstructure:"max_timestamp_age_days"` // 过期时间戳
-	AsyncStatsUpdate    bool    `mapstructure:"async_stats_update"`
-}
-
-type TrajectoryProcessing struct {
-	KalmanFilterEnabled      bool    `mapstructure:"kalman_filter_enabled"`
-	KalmanMaxDeviationMeters float64 `mapstructure:"kalman_max_deviation_meters"`
-	OutlierDetectionEnabled  bool    `mapstructure:"outlier_detection_enabled"`
-	MaxAngleDiffDegrees      float64 `mapstructure:"max_angle_diff_degrees"`
-	MaxSpeedDiffMps          float64 `mapstructure:"max_speed_diff_mps"`
-	MaxDistanceRatio         float64 `mapstructure:"max_distance_ratio"`
 }
 
 // AIQueueConfig AI 异步任务队列配置
@@ -189,17 +125,3 @@ type AIQueueConfig struct {
 	BatchSize           int    `mapstructure:"batch_size"`
 }
 
-// UserBehaviorConfig 用户行为收集配置
-type UserBehaviorConfig struct {
-	QueryLimits UserBehaviorQueryLimits `mapstructure:"query_limits"`
-}
-
-type UserBehaviorQueryLimits struct {
-	UserHistoryLimit int `mapstructure:"user_history_limit"`
-	MaxQueryLimit    int `mapstructure:"max_query_limit"`
-}
-
-// FeatureFlags 功能开关，控制可选特性的启用状态
-type FeatureFlags struct {
-	EnableStoryMomentLink bool `mapstructure:"enable_story_moment_link"`
-}
