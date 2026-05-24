@@ -127,12 +127,12 @@ func (s *storageService) Upload(ctx context.Context, userID string, fileHeader *
 	}
 
 	record := &models.FileRecord{
-		ID:       fileID,
-		UserID:   userID,
-		FileType: fileType,
-		URL:      s.generatePublicURL(key),
-		Size:     fileHeader.Size,
-		MimeType: ext,
+		ID:        fileID,
+		UserID:    userID,
+		FileType:  fileType,
+		URL:       s.generatePublicURL(key),
+		Size:      fileHeader.Size,
+		MimeType:  ext,
 		CreatedAt: time.Now(),
 	}
 

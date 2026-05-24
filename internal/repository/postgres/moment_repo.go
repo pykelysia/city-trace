@@ -20,7 +20,7 @@ func NewMomentRepository(db *database.DB) *MomentRepository {
 // Create 创建瞬间
 func (r *MomentRepository) Create(ctx context.Context, m *models.Moment) error {
 	query := `INSERT INTO moments (id, journey_id, type, recorded_at, poi_name, location, content_text, media_url, ai_analysis)
-	          VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($7, $6), 4326), $8, $9, $10)
+	          VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($6, $7), 4326), $8, $9, $10)
 	          RETURNING created_at`
 	err := r.db.QueryRowContext(ctx, query,
 		m.ID, m.JourneyID, m.Type, m.RecordedAt,
@@ -37,7 +37,7 @@ func (r *MomentRepository) Create(ctx context.Context, m *models.Moment) error {
 func (r *MomentRepository) GetByID(ctx context.Context, id string) (*models.Moment, error) {
 	var m models.Moment
 	err := r.db.GetContext(ctx, &m, `SELECT id, journey_id, type, recorded_at, poi_name,
-	       ST_X(location) AS latitude, ST_Y(location) AS longitude,
+	       ST_X(location) AS longitude, ST_Y(location) AS latitude,
 	       content_text, media_url, ai_analysis, created_at
 	       FROM moments WHERE id = $1`, id)
 	if err != nil {
@@ -51,7 +51,7 @@ func (r *MomentRepository) GetByJourneyID(ctx context.Context, journeyID string)
 	var moments []models.Moment
 	err := r.db.SelectContext(ctx, &moments,
 		`SELECT id, journey_id, type, recorded_at, poi_name,
-		 ST_X(location) AS latitude, ST_Y(location) AS longitude,
+		 ST_X(location) AS longitude, ST_Y(location) AS latitude,
 		 content_text, media_url, ai_analysis, created_at
 		 FROM moments WHERE journey_id = $1 ORDER BY created_at ASC`, journeyID)
 	if err != nil {

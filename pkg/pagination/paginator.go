@@ -78,11 +78,11 @@ func NewPaginatorWithConfig(page, size int, total int64, config PaginationConfig
 	}
 }
 
-func (p *Paginator) GetPage() int      { return p.page }
-func (p *Paginator) GetSize() int      { return p.size }
-func (p *Paginator) GetTotal() int64   { return p.total }
-func (p *Paginator) GetOffset() int    { return (p.page - 1) * p.size }
-func (p *Paginator) GetLimit() int     { return p.size }
+func (p *Paginator) GetPage() int    { return p.page }
+func (p *Paginator) GetSize() int    { return p.size }
+func (p *Paginator) GetTotal() int64 { return p.total }
+func (p *Paginator) GetOffset() int  { return (p.page - 1) * p.size }
+func (p *Paginator) GetLimit() int   { return p.size }
 
 // GetTotalPages 计算总页数
 func (p *Paginator) GetTotalPages() int {

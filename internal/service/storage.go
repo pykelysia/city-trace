@@ -18,8 +18,8 @@ type StorageService interface {
 
 // FileListResponse 文件列表响应
 type FileListResponse struct {
-	Total int64               `json:"total"`
-	Page  int                 `json:"page"`
-	Size  int                 `json:"size"`
+	Total int64                `json:"total"`
+	Page  int                  `json:"page"`
+	Size  int                  `json:"size"`
 	List  []*models.FileRecord `json:"list"`
 }

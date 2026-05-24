@@ -46,8 +46,8 @@ func SetupRouter(logger *monitoring.Logger, db *database.DB, redisClient *cache.
 	router.Use(rateLimiter.Middleware())
 
 	// 基础端点
-	router.GET("/metrics", monitoring.MetricsHandler()) // Prometheus 指标
-	router.GET("/health", healthCheckHandler)            // 存活检查
+	router.GET("/metrics", monitoring.MetricsHandler())          // Prometheus 指标
+	router.GET("/health", healthCheckHandler)                    // 存活检查
 	router.GET("/ready", readinessCheckHandler(db, redisClient)) // 就绪检查（含 DB/Redis）
 
 	// API v1 路由组

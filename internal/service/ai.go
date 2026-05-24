@@ -47,10 +47,10 @@ type CreateTaskRequest struct {
 
 // AITaskResult 创建任务的响应
 type AITaskResult struct {
-	TaskID    string          `json:"taskId"`
-	TaskType  models.AITaskType `json:"taskType"`
+	TaskID    string              `json:"taskId"`
+	TaskType  models.AITaskType   `json:"taskType"`
 	Status    models.AITaskStatus `json:"status"`
-	CreatedAt time.Time       `json:"createdAt"`
+	CreatedAt time.Time           `json:"createdAt"`
 }
 
 // AITaskDetail 任务详情
@@ -71,10 +71,10 @@ type AITaskDetail struct {
 
 // TaskListResponse 任务列表分页响应
 type TaskListResponse struct {
-	Total int64           `json:"total"`
-	Page  int             `json:"page"`
-	Size  int             `json:"size"`
-	List  []AITaskDetail  `json:"list"`
+	Total int64          `json:"total"`
+	Page  int            `json:"page"`
+	Size  int            `json:"size"`
+	List  []AITaskDetail `json:"list"`
 }
 
 // TaskStatsResponse 任务统计
@@ -100,7 +100,7 @@ type ModelInfo struct {
 
 // StatusResponse AI 服务状态
 type StatusResponse struct {
-	Status     string `json:"status"`     // available / degraded / unavailable
+	Status     string `json:"status"` // available / degraded / unavailable
 	Version    string `json:"version"`
 	Uptime     string `json:"uptime"`
 	QueueDepth int    `json:"queueDepth"`

@@ -23,10 +23,10 @@ import (
 
 // Client 高德地图 API 客户端
 type Client struct {
-	apiKey    string
-	baseURL   string
+	apiKey     string
+	baseURL    string
 	httpClient *http.Client
-	limiter   *rate.Limiter
+	limiter    *rate.Limiter
 }
 
 // NewClient 创建高德地图客户端
@@ -40,8 +40,6 @@ func NewClient(cfg *config.GeocodingConfig) *Client {
 		limiter: rate.NewLimiter(rate.Limit(3), 5),
 	}
 }
-
-
 
 // amapGeocode 高德地理编码结果项
 type amapGeocode struct {
@@ -58,21 +56,21 @@ type amapGeocode struct {
 
 // amapRegeocode 高德逆地理编码结果
 type amapRegeocode struct {
-	FormattedAddress string            `json:"formatted_address"`
-	AddressComponent amapAddressComp   `json:"addressComponent"`
-	Aois             []amapAoi         `json:"aois,omitempty"`
+	FormattedAddress string          `json:"formatted_address"`
+	AddressComponent amapAddressComp `json:"addressComponent"`
+	Aois             []amapAoi       `json:"aois,omitempty"`
 }
 
 type amapAddressComp struct {
-	Country       string         `json:"country"`
-	Province      string         `json:"province"`
-	City          string         `json:"city"`
-	District      string         `json:"district"`
-	Township      string         `json:"township"`
-	AdCode        string         `json:"adcode"`
-	Neighborhood  amapSubInfo    `json:"neighborhood"`
-	StreetNumber  amapSubInfo    `json:"streetNumber"`
-	Building      amapSubInfo    `json:"building"`
+	Country      string      `json:"country"`
+	Province     string      `json:"province"`
+	City         string      `json:"city"`
+	District     string      `json:"district"`
+	Township     string      `json:"township"`
+	AdCode       string      `json:"adcode"`
+	Neighborhood amapSubInfo `json:"neighborhood"`
+	StreetNumber amapSubInfo `json:"streetNumber"`
+	Building     amapSubInfo `json:"building"`
 }
 
 type amapSubInfo struct {
@@ -92,51 +90,49 @@ type amapAoi struct {
 
 // amapDirection 高德驾车路径规划
 type amapDirection struct {
-	Origin      string           `json:"origin"`
-	Destination string           `json:"destination"`
-	Paths       []amapPath       `json:"paths"`
+	Origin      string     `json:"origin"`
+	Destination string     `json:"destination"`
+	Paths       []amapPath `json:"paths"`
 }
 
 type amapPath struct {
-	Distance  string        `json:"distance"`
-	Duration  string        `json:"duration"`
-	Toll      string        `json:"toll"`
-	Strategy  string        `json:"strategy"`
-	Steps     []amapStep    `json:"steps"`
+	Distance string     `json:"distance"`
+	Duration string     `json:"duration"`
+	Toll     string     `json:"toll"`
+	Strategy string     `json:"strategy"`
+	Steps    []amapStep `json:"steps"`
 }
 
 type amapStep struct {
-	Instruction    string `json:"instruction"`
-	Orientation    string `json:"orientation"`
-	Road           string `json:"road"`
-	Distance       string `json:"distance"`
-	Duration       string `json:"duration"`
-	Action         string `json:"action"`
+	Instruction     string `json:"instruction"`
+	Orientation     string `json:"orientation"`
+	Road            string `json:"road"`
+	Distance        string `json:"distance"`
+	Duration        string `json:"duration"`
+	Action          string `json:"action"`
 	AssistantAction string `json:"assistant_action"`
-	Toll           string `json:"toll"`
-	TollDistance   string `json:"toll_distance"`
-	TollRoad       string `json:"toll_road"`
-	Polyline       string `json:"polyline"`
+	Toll            string `json:"toll"`
+	TollDistance    string `json:"toll_distance"`
+	TollRoad        string `json:"toll_road"`
+	Polyline        string `json:"polyline"`
 }
 
 // amapPlace 高德地点搜索 POI
 type amapPlace struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Address     string `json:"address"`
-	Type        string `json:"type"`
-	Typecode    string `json:"typecode"`
-	Location    string `json:"location"`
-	Tel         string `json:"tel,omitempty"`
-	Distance    string `json:"distance,omitempty"`
-	Rating      string `json:"rating,omitempty"`
-	AdCode      string `json:"adcode"`
-	Province    string `json:"province"`
-	City        string `json:"city"`
-	District    string `json:"district"`
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Address  string `json:"address"`
+	Type     string `json:"type"`
+	Typecode string `json:"typecode"`
+	Location string `json:"location"`
+	Tel      string `json:"tel,omitempty"`
+	Distance string `json:"distance,omitempty"`
+	Rating   string `json:"rating,omitempty"`
+	AdCode   string `json:"adcode"`
+	Province string `json:"province"`
+	City     string `json:"city"`
+	District string `json:"district"`
 }
-
-
 
 // parseLocation "lng,lat" → GeoCoordinate
 func parseLocation(loc string) (service.GeoCoordinate, error) {
@@ -251,8 +247,8 @@ func (c *Client) ReverseGeocode(ctx context.Context, lat, lon string) (*service.
 	}
 
 	var amapResp struct {
-		Status   string         `json:"status"`
-		Info     string         `json:"info"`
+		Status    string         `json:"status"`
+		Info      string         `json:"info"`
 		Regeocode *amapRegeocode `json:"regeocode"`
 	}
 	if err := json.Unmarshal(body, &amapResp); err != nil {
@@ -323,8 +319,8 @@ func (c *Client) Direction(ctx context.Context, origin, destination string) (*se
 	}
 
 	var directionResp struct {
-		Status string        `json:"status"`
-		Info   string        `json:"info"`
+		Status string         `json:"status"`
+		Info   string         `json:"info"`
 		Route  *amapDirection `json:"route"`
 	}
 	if err := json.Unmarshal(body, &directionResp); err != nil {

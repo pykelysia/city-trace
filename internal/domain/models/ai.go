@@ -9,8 +9,8 @@ import (
 type AITaskType string
 
 const (
-	AITaskImageAnalysis  AITaskType = "image_analysis"
-	AITaskAudioAnalysis  AITaskType = "audio_analysis"
+	AITaskImageAnalysis   AITaskType = "image_analysis"
+	AITaskAudioAnalysis   AITaskType = "audio_analysis"
 	AITaskStoryGeneration AITaskType = "story_generation"
 )
 

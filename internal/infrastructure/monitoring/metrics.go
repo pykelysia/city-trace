@@ -326,7 +326,7 @@ func (m *Metrics) UpdateSystemMetrics() {
 	// 这里设置一些示例值，实际生产环境中应使用 runtime 包获取真实值
 	m.goRoutines.Set(42)
 	m.memoryUsage.WithLabelValues("heap").Set(1024 * 1024 * 50)    // 50MB
-	m.memoryUsage.WithLabelValues("stack").Set(1024 * 1024 * 2)   // 2MB
+	m.memoryUsage.WithLabelValues("stack").Set(1024 * 1024 * 2)    // 2MB
 	m.memoryUsage.WithLabelValues("system").Set(1024 * 1024 * 100) // 100MB
 }
 

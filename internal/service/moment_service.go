@@ -15,10 +15,10 @@ import (
 
 // momentService 实现 MomentService 接口
 type momentService struct {
-	logger          *monitoring.Logger
-	momentRepo      *postgres.MomentRepository
-	journeyRepo     *postgres.JourneyRepository
-	storageService  StorageService
+	logger         *monitoring.Logger
+	momentRepo     *postgres.MomentRepository
+	journeyRepo    *postgres.JourneyRepository
+	storageService StorageService
 }
 
 // NewMomentService 创建瞬间服务实例

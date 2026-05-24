@@ -14,8 +14,8 @@ const (
 
 // MomentLocation 瞬间的经纬度和地点名称（API 响应结构）
 type MomentLocation struct {
-	Lat float64 `json:"lat"`
-	Lon float64 `json:"lon"`
+	Lat  float64 `json:"lat"`
+	Lon  float64 `json:"lon"`
 	Name string  `json:"name"`
 }
 

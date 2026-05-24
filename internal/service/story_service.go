@@ -220,15 +220,15 @@ func (s *storyService) CreateStory(ctx context.Context, userID, journeyID, title
 	}
 
 	story := &models.GeneratedStory{
-		ID:         id,
-		JourneyID:  journeyID,
-		Title:      title,
-		Body:       body,
-		Style:      style,
-		Language:   language,
-		WordCount:  len(body),
-		CreatedAt:  now,
-		UpdatedAt:  now,
+		ID:        id,
+		JourneyID: journeyID,
+		Title:     title,
+		Body:      body,
+		Style:     style,
+		Language:  language,
+		WordCount: len(body),
+		CreatedAt: now,
+		UpdatedAt: now,
 	}
 
 	if err := s.storyRepo.CreateStory(ctx, story); err != nil {
@@ -301,6 +301,7 @@ func (s *storyService) LinkMoment(ctx context.Context, userID, storyID, momentID
 	}
 
 	sm := &models.StoryMoment{
+		ID:        idgen.NewID("sm"),
 		StoryID:   storyID,
 		MomentID:  momentID,
 		Position:  position,

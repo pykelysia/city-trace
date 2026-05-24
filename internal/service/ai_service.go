@@ -13,8 +13,8 @@ import (
 	"city-trace/internal/repository/postgres"
 	ai "city-trace/internal/service/ai"
 	"city-trace/pkg/idgen"
-	pb "city-trace/proto/generated"
 	"city-trace/pkg/response"
+	pb "city-trace/proto/generated"
 )
 
 // aiService 实现 AIService 接口
@@ -89,14 +89,14 @@ func (s *aiService) createAnalysisTask(ctx context.Context, userID, momentID str
 	now := time.Now()
 	taskID := idgen.NewID("ai")
 	task := &models.AITask{
-		ID:         taskID,
-		UserID:     userID,
-		MomentID:   &momentID,
-		JourneyID:  &moment.JourneyID,
-		TaskType:   taskType,
-		Status:     models.AITaskPending,
-		Request:    reqJSON,
-		CreatedAt:  now,
+		ID:        taskID,
+		UserID:    userID,
+		MomentID:  &momentID,
+		JourneyID: &moment.JourneyID,
+		TaskType:  taskType,
+		Status:    models.AITaskPending,
+		Request:   reqJSON,
+		CreatedAt: now,
 	}
 
 	if err := s.aiRepo.CreateTask(ctx, task); err != nil {
@@ -218,9 +218,9 @@ func (s *aiService) GenerateNote(ctx context.Context, userID, journeyID, style, 
 		summaryCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		_ = s.aiRepo.UpdateJourneyAISummary(summaryCtx, journeyID, map[string]interface{}{
-			"storyId":    storyID,
-			"title":      aiResp.Title,
-			"summary":    truncateString(aiResp.Body, 200),
+			"storyId":     storyID,
+			"title":       aiResp.Title,
+			"summary":     truncateString(aiResp.Body, 200),
 			"generatedAt": now,
 		})
 	}()
@@ -562,16 +562,16 @@ func (s *aiService) GetTaskStats(ctx context.Context, userID string) (*TaskStats
 // taskToDetail 将 AITask 模型转换为 AITaskDetail DTO
 func taskToDetail(t *models.AITask) *AITaskDetail {
 	d := &AITaskDetail{
-		TaskID:     t.ID,
-		UserID:     t.UserID,
-		JourneyID:  t.JourneyID,
-		MomentID:   t.MomentID,
-		TaskType:   t.TaskType,
-		Status:     t.Status,
-		ErrorMsg:   t.ErrorMsg,
-		RetryCount: t.RetryCount,
-		CreatedAt:  t.CreatedAt,
-		UpdatedAt:  t.UpdatedAt,
+		TaskID:      t.ID,
+		UserID:      t.UserID,
+		JourneyID:   t.JourneyID,
+		MomentID:    t.MomentID,
+		TaskType:    t.TaskType,
+		Status:      t.Status,
+		ErrorMsg:    t.ErrorMsg,
+		RetryCount:  t.RetryCount,
+		CreatedAt:   t.CreatedAt,
+		UpdatedAt:   t.UpdatedAt,
 		CompletedAt: t.CompletedAt,
 	}
 
@@ -613,4 +613,3 @@ func truncateString(s string, maxLen int) string {
 	}
 	return string(runes[:maxLen]) + "..."
 }
-

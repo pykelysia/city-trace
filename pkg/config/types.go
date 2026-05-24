@@ -6,12 +6,12 @@ import "time"
 
 // Config 应用总配置，按模块拆分为子配置块
 type Config struct {
-	Server        ServerConfig        `mapstructure:"server"`
-	Database      DatabaseConfig      `mapstructure:"database"`
-	Redis         RedisConfig         `mapstructure:"redis"`
-	Auth          AuthConfig          `mapstructure:"auth"`
-	Storage       StorageConfig       `mapstructure:"storage"`
-	AI            AIConfig            `mapstructure:"ai"`
+	Server     ServerConfig     `mapstructure:"server"`
+	Database   DatabaseConfig   `mapstructure:"database"`
+	Redis      RedisConfig      `mapstructure:"redis"`
+	Auth       AuthConfig       `mapstructure:"auth"`
+	Storage    StorageConfig    `mapstructure:"storage"`
+	AI         AIConfig         `mapstructure:"ai"`
 	Geocoding  GeocodingConfig  `mapstructure:"geocoding"`
 	Weather    WeatherConfig    `mapstructure:"weather"`
 	Monitoring MonitoringConfig `mapstructure:"monitoring"`
@@ -23,8 +23,8 @@ type Config struct {
 type ServerConfig struct {
 	Host            string `mapstructure:"host"`
 	Port            int    `mapstructure:"port"`
-	Env             string `mapstructure:"env"`              // dev / prod
-	ReadTimeout     string `mapstructure:"read_timeout"`     // e.g. "30s"
+	Env             string `mapstructure:"env"`          // dev / prod
+	ReadTimeout     string `mapstructure:"read_timeout"` // e.g. "30s"
 	WriteTimeout    string `mapstructure:"write_timeout"`
 	ShutdownTimeout string `mapstructure:"shutdown_timeout"` // 优雅关闭等待时间
 }
@@ -53,11 +53,11 @@ type RedisConfig struct {
 
 // AuthConfig JWT 令牌和密码加密配置
 type AuthConfig struct {
-	JWTSecret      string `mapstructure:"jwt_secret"`      // 至少 32 字符
-	RefreshSecret  string `mapstructure:"refresh_secret"`  // 刷新令牌密钥
+	JWTSecret      string `mapstructure:"jwt_secret"`     // 至少 32 字符
+	RefreshSecret  string `mapstructure:"refresh_secret"` // 刷新令牌密钥
 	TokenTTLHours  int    `mapstructure:"token_ttl_hours"`
 	RefreshTTLDays int    `mapstructure:"refresh_ttl_days"`
-	BcryptCost     int    `mapstructure:"bcrypt_cost"`     // bcrypt 迭代成本
+	BcryptCost     int    `mapstructure:"bcrypt_cost"` // bcrypt 迭代成本
 }
 
 // StorageConfig 文件存储配置（本地文件 / 阿里云 OSS / MinIO）
@@ -69,7 +69,7 @@ type StorageConfig struct {
 	SecretKey     string `mapstructure:"secret_key"`
 	UseSSL        bool   `mapstructure:"use_ssl"`
 	Region        string `mapstructure:"region"`
-	Domain        string `mapstructure:"domain"`         // CDN 域名
+	Domain        string `mapstructure:"domain"` // CDN 域名
 	MaxFileSizeMB int    `mapstructure:"max_file_size_mb"`
 }
 
@@ -81,12 +81,12 @@ type AIConfig struct {
 
 // GeocodingConfig 地理编码（高德/百度地图）API 配置
 type GeocodingConfig struct {
-	Provider        string              `mapstructure:"provider"`
-	APIKey          string              `mapstructure:"api_key"`
-	BaseURL         string              `mapstructure:"base_url"`
-	TimeoutSeconds  int                 `mapstructure:"timeout_seconds"`
-	CacheTTLMins    int                 `mapstructure:"cache_ttl_minutes"`
-	CacheConfig     GeocodingCacheConfig `mapstructure:"cache"`
+	Provider       string               `mapstructure:"provider"`
+	APIKey         string               `mapstructure:"api_key"`
+	BaseURL        string               `mapstructure:"base_url"`
+	TimeoutSeconds int                  `mapstructure:"timeout_seconds"`
+	CacheTTLMins   int                  `mapstructure:"cache_ttl_minutes"`
+	CacheConfig    GeocodingCacheConfig `mapstructure:"cache"`
 }
 
 // GeocodingCacheConfig 地理编码各类型缓存过期时间
@@ -124,4 +124,3 @@ type AIQueueConfig struct {
 	HealthCheckInterval string `mapstructure:"health_check_interval"`
 	BatchSize           int    `mapstructure:"batch_size"`
 }
-

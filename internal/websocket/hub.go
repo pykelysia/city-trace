@@ -47,7 +47,7 @@ func NewHub(logger *monitoring.Logger) *Hub {
 		clients:          make(map[string]*Client),
 		register:         make(chan *Client, 256),
 		unregister:       make(chan *Client, 256),
-		broadcast:         make(chan *Message, 256),
+		broadcast:        make(chan *Message, 256),
 		cleanupInterval:  30 * time.Second,
 		heartbeatTimeout: 60 * time.Second,
 	}
@@ -142,7 +142,7 @@ func (h *Hub) CreateRoom(id, name, roomType, creatorID, journeyID, description s
 		MaxUsers:    maxUsers,
 		CreatedAt:   time.Now(),
 		clients:     make(map[string]*Client),
-		hub:        h,
+		hub:         h,
 	}
 	h.rooms[id] = room
 

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/aliyun/aliyun-oss-go-sdk/oss"
 	"city-trace/pkg/config"
+	"github.com/aliyun/aliyun-oss-go-sdk/oss"
 )
 
 // OSSClient 阿里云OSS存储客户端

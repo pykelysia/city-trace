@@ -53,9 +53,9 @@ type MomentDetail struct {
 
 // MomentListResponse 瞬间列表响应
 type MomentListResponse struct {
-	Total int64          `json:"total"`
-	Page  int            `json:"page"`
-	Size  int            `json:"size"`
+	Total int64           `json:"total"`
+	Page  int             `json:"page"`
+	Size  int             `json:"size"`
 	List  []*MomentDetail `json:"list"`
 }
 
