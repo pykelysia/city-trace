@@ -70,8 +70,6 @@ func main() {
 	storyMomentRepo := postgres.NewStoryMomentRepository(db)
 	aiRepo := postgres.NewAIRepository(db)
 	trajectoryRepo := postgres.NewTrajectoryRepository(db)
-	geoRepo := postgres.NewGeoRepository(db)
-	userBehaviorRepo := postgres.NewUserBehaviorRepository(db, nil)
 	roomRepo := postgres.NewRoomRepository(db)
 
 	// 初始化缓存
@@ -97,7 +95,6 @@ func main() {
 	contextService := service.NewContextService(logger, geocodingClient, weatherClient, geoCache)
 	storyService := service.NewStoryService(logger, storyRepo, storyMomentRepo, journeyRepo, momentRepo)
 	trajectoryService := service.NewTrajectoryService(logger, trajectoryRepo, journeyRepo)
-	hotspotService := service.NewHotspotService(logger, geoRepo, userBehaviorRepo, redisClient, nil)
 
 	// 初始化 WebSocket Hub
 	wsHub := ws.NewHub(logger)
@@ -114,7 +111,6 @@ func main() {
 	geoContextHandler := handlers.NewGeoContextHandler(logger, contextService)
 	storyHandler := handlers.NewStoryHandler(logger, storyService)
 	trajectoryHandler := handlers.NewTrajectoryHandler(logger, trajectoryService)
-	geoHotspotHandler := handlers.NewGeoHotspotHandler(logger, hotspotService)
 
 	// 创建令牌解析函数（供中间件使用）
 	parseToken := routes.NewTokenParser(authService)
@@ -122,7 +118,7 @@ func main() {
 	wsHandler.SetRoomRepository(roomRepo)
 	wsHandler.SetJourneyRepository(journeyRepo)
 
-	router := routes.SetupRouter(logger, db, redisClient, cfg, authHandler, journeyHandler, folderHandler, storageHandler, momentHandler, aiHandler, geoContextHandler, wsHandler, trajectoryHandler, geoHotspotHandler, parseToken, storyHandler)
+	router := routes.SetupRouter(logger, db, redisClient, cfg, authHandler, journeyHandler, folderHandler, storageHandler, momentHandler, aiHandler, geoContextHandler, wsHandler, trajectoryHandler, parseToken, storyHandler)
 
 	readTimeout, _ := time.ParseDuration(cfg.Server.ReadTimeout)
 	writeTimeout, _ := time.ParseDuration(cfg.Server.WriteTimeout)

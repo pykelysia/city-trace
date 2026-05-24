@@ -83,15 +83,6 @@ websocket:
   heartbeat_timeout: "60s"
   heartbeat_interval: "30s"
 
-geo_hotspots:
-  default_radius_km: 5.0
-  max_results: 50
-  cache_ttl: "30m"
-  recommendation_weights:
-    distance: 0.4
-    popularity: 0.3
-    rating: 0.2
-    category: 0.1
 
 trajectory:
   stop_detection:
@@ -121,13 +112,8 @@ ai_queue:
   batch_size: 10
 
 user_behavior:
-  scoring:
-    base_score: 1.0
-    extended_score: 0.5
-    duration_threshold: "5m"
   query_limits:
     user_history_limit: 20
-    popular_hotspots_limit: 50
     max_query_limit: 100
 
 features:

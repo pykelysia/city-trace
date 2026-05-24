@@ -146,14 +146,6 @@ func setDefaults() {
 	viper.SetDefault("websocket.heartbeat_timeout", "60s")
 	viper.SetDefault("websocket.heartbeat_interval", "30s")
 
-	viper.SetDefault("geo_hotspots.default_radius_km", 5.0)
-	viper.SetDefault("geo_hotspots.max_results", 50)
-	viper.SetDefault("geo_hotspots.cache_ttl", "30m")
-	viper.SetDefault("geo_hotspots.recommendation_weights.distance", 0.4)
-	viper.SetDefault("geo_hotspots.recommendation_weights.popularity", 0.3)
-	viper.SetDefault("geo_hotspots.recommendation_weights.rating", 0.2)
-	viper.SetDefault("geo_hotspots.recommendation_weights.category", 0.1)
-
 	viper.SetDefault("trajectory.stop_detection.min_duration", "5m")
 	viper.SetDefault("trajectory.stop_detection.max_radius_meters", 100.0)
 	viper.SetDefault("trajectory.simplification.douglas_peucker_epsilon", 0.0001)
@@ -175,11 +167,7 @@ func setDefaults() {
 	viper.SetDefault("ai_queue.health_check_interval", "30s")
 	viper.SetDefault("ai_queue.batch_size", 10)
 
-	viper.SetDefault("user_behavior.scoring.base_score", 1.0)
-	viper.SetDefault("user_behavior.scoring.extended_score", 0.5)
-	viper.SetDefault("user_behavior.scoring.duration_threshold", "5m")
 	viper.SetDefault("user_behavior.query_limits.user_history_limit", 20)
-	viper.SetDefault("user_behavior.query_limits.popular_hotspots_limit", 50)
 	viper.SetDefault("user_behavior.query_limits.max_query_limit", 100)
 
 	viper.SetDefault("features.enable_story_moment_link", false)

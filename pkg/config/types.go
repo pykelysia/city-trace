@@ -18,7 +18,6 @@ type Config struct {
 	Monitoring    MonitoringConfig    `mapstructure:"monitoring"`
 	RateLimit     RateLimitConfig     `mapstructure:"rate_limiting"`
 	WebSocket     WebSocketConfig     `mapstructure:"websocket"`
-	GeoHotspots   GeoHotspotsConfig   `mapstructure:"geo_hotspots"`
 	Pagination    PaginationConfig    `mapstructure:"pagination"`
 	Trajectory    TrajectoryConfig    `mapstructure:"trajectory"`
 	AIQueue       AIQueueConfig       `mapstructure:"ai_queue"`
@@ -141,22 +140,6 @@ type WebSocketConfig struct {
 	HeartbeatInterval string `mapstructure:"heartbeat_interval"` // 心跳发送间隔
 }
 
-// GeoHotspotsConfig 地理热点推荐配置
-type GeoHotspotsConfig struct {
-	DefaultRadiusKm       float64               `mapstructure:"default_radius_km"`
-	MaxResults            int                   `mapstructure:"max_results"`
-	CacheTTL              string                `mapstructure:"cache_ttl"`
-	RecommendationWeights RecommendationWeights `mapstructure:"recommendation_weights"`
-}
-
-// RecommendationWeights 热点推荐分数权重
-type RecommendationWeights struct {
-	DistanceWeight   float64 `mapstructure:"distance"`
-	PopularityWeight float64 `mapstructure:"popularity"`
-	RatingWeight     float64 `mapstructure:"rating"`
-	CategoryWeight   float64 `mapstructure:"category"`
-}
-
 // PaginationConfig 列表分页默认值配置
 type PaginationConfig struct {
 	DefaultPageSize int `mapstructure:"default_page_size"`
@@ -206,22 +189,14 @@ type AIQueueConfig struct {
 	BatchSize           int    `mapstructure:"batch_size"`
 }
 
-// UserBehaviorConfig 用户行为收集和热点评分配置
+// UserBehaviorConfig 用户行为收集配置
 type UserBehaviorConfig struct {
-	Scoring     UserBehaviorScoring     `mapstructure:"scoring"`
 	QueryLimits UserBehaviorQueryLimits `mapstructure:"query_limits"`
 }
 
-type UserBehaviorScoring struct {
-	BaseScore         float64 `mapstructure:"base_score"`
-	ExtendedScore     float64 `mapstructure:"extended_score"`
-	DurationThreshold string  `mapstructure:"duration_threshold"`
-}
-
 type UserBehaviorQueryLimits struct {
-	UserHistoryLimit    int `mapstructure:"user_history_limit"`
-	PopularHotspotsLimit int `mapstructure:"popular_hotspots_limit"`
-	MaxQueryLimit       int `mapstructure:"max_query_limit"`
+	UserHistoryLimit int `mapstructure:"user_history_limit"`
+	MaxQueryLimit    int `mapstructure:"max_query_limit"`
 }
 
 // FeatureFlags 功能开关，控制可选特性的启用状态
