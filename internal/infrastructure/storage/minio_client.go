@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
+	"city-trace/pkg/config"
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
-	"city-trace/pkg/config"
 )
 
 // MinIOClient MinIO/S3兼容存储客户端

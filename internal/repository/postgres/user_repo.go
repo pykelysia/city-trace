@@ -20,7 +20,8 @@ func NewUserRepository(db *database.DB) *UserRepository {
 // GetByAccount 按账号查询用户
 func (r *UserRepository) GetByAccount(ctx context.Context, account string) (*models.User, error) {
 	var user models.User
-	err := r.db.GetContext(ctx, &user, "SELECT * FROM users WHERE account = $1", account)
+	err := r.db.GetContext(ctx, &user,
+		"SELECT id, account, password_hash, username, avatar_url, cover_url, signature, created_at, updated_at FROM users WHERE account = $1", account)
 	if err != nil {
 		return nil, fmt.Errorf("get user by account: %w", err)
 	}
@@ -30,7 +31,8 @@ func (r *UserRepository) GetByAccount(ctx context.Context, account string) (*mod
 // GetByUsername 按用户名查询用户
 func (r *UserRepository) GetByUsername(ctx context.Context, username string) (*models.User, error) {
 	var user models.User
-	err := r.db.GetContext(ctx, &user, "SELECT * FROM users WHERE username = $1", username)
+	err := r.db.GetContext(ctx, &user,
+		"SELECT id, account, password_hash, username, avatar_url, cover_url, signature, created_at, updated_at FROM users WHERE username = $1", username)
 	if err != nil {
 		return nil, fmt.Errorf("get user by username: %w", err)
 	}
@@ -40,7 +42,8 @@ func (r *UserRepository) GetByUsername(ctx context.Context, username string) (*m
 // GetByID 按用户 ID 查询用户
 func (r *UserRepository) GetByID(ctx context.Context, id string) (*models.User, error) {
 	var user models.User
-	err := r.db.GetContext(ctx, &user, "SELECT * FROM users WHERE id = $1", id)
+	err := r.db.GetContext(ctx, &user,
+		"SELECT id, account, password_hash, username, avatar_url, cover_url, signature, created_at, updated_at FROM users WHERE id = $1", id)
 	if err != nil {
 		return nil, fmt.Errorf("get user by id: %w", err)
 	}

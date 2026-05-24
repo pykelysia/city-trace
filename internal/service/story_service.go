@@ -2,13 +2,12 @@ package service
 
 import (
 	"context"
-	"fmt"
-	"math/rand"
 	"time"
 
 	"city-trace/internal/domain/models"
 	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
+	"city-trace/pkg/idgen"
 	"city-trace/pkg/response"
 )
 
@@ -212,7 +211,7 @@ func (s *storyService) CreateStory(ctx context.Context, userID, journeyID, title
 	}
 
 	now := time.Now()
-	id := fmt.Sprintf("s_%d_%d", now.UnixMilli(), rand.Intn(1000))
+	id := idgen.NewID("s")
 	if style == "" {
 		style = "narrative"
 	}
@@ -221,15 +220,15 @@ func (s *storyService) CreateStory(ctx context.Context, userID, journeyID, title
 	}
 
 	story := &models.GeneratedStory{
-		ID:         id,
-		JourneyID:  journeyID,
-		Title:      title,
-		Body:       body,
-		Style:      style,
-		Language:   language,
-		WordCount:  len(body),
-		CreatedAt:  now,
-		UpdatedAt:  now,
+		ID:        id,
+		JourneyID: journeyID,
+		Title:     title,
+		Body:      body,
+		Style:     style,
+		Language:  language,
+		WordCount: len(body),
+		CreatedAt: now,
+		UpdatedAt: now,
 	}
 
 	if err := s.storyRepo.CreateStory(ctx, story); err != nil {
@@ -302,6 +301,7 @@ func (s *storyService) LinkMoment(ctx context.Context, userID, storyID, momentID
 	}
 
 	sm := &models.StoryMoment{
+		ID:        idgen.NewID("sm"),
 		StoryID:   storyID,
 		MomentID:  momentID,
 		Position:  position,

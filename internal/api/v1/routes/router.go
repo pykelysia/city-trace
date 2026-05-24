@@ -24,7 +24,6 @@ func SetupRouter(logger *monitoring.Logger, db *database.DB, redisClient *cache.
 	momentHandler *handlers.MomentHandler, aiHandler *handlers.AIHandler,
 	geoContextHandler *handlers.GeoContextHandler, wsHandler *handlers.WebSocketHandler,
 	trajectoryHandler *handlers.TrajectoryHandler,
-	geoHotspotHandler *handlers.GeoHotspotHandler,
 	parseToken middleware.TokenParser,
 	storyHandler *handlers.StoryHandler,
 ) *gin.Engine {
@@ -47,8 +46,8 @@ func SetupRouter(logger *monitoring.Logger, db *database.DB, redisClient *cache.
 	router.Use(rateLimiter.Middleware())
 
 	// 基础端点
-	router.GET("/metrics", monitoring.MetricsHandler()) // Prometheus 指标
-	router.GET("/health", healthCheckHandler)            // 存活检查
+	router.GET("/metrics", monitoring.MetricsHandler())          // Prometheus 指标
+	router.GET("/health", healthCheckHandler)                    // 存活检查
 	router.GET("/ready", readinessCheckHandler(db, redisClient)) // 就绪检查（含 DB/Redis）
 
 	// API v1 路由组
@@ -62,7 +61,6 @@ func SetupRouter(logger *monitoring.Logger, db *database.DB, redisClient *cache.
 	SetupWebSocketRoutes(v1, wsHandler)
 	SetupTrajectoryRoutes(v1, trajectoryHandler, parseToken)
 	SetupJourneyTrajectoryRoutes(v1, trajectoryHandler, parseToken)
-	SetupGeoHotspotRoutes(v1, geoHotspotHandler, parseToken)
 	SetupStoryRoutes(v1, storyHandler, parseToken)
 
 	return router

@@ -4,13 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
-	"math/rand"
 	"time"
 
 	"city-trace/internal/domain/models"
 	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
+	"city-trace/pkg/idgen"
 	"city-trace/pkg/response"
 )
 
@@ -41,7 +40,7 @@ func (s *journeyService) Create(ctx context.Context, userID string, req *CreateJ
 	title := defaultValue(req.Title, "未命名行程")
 	cover := defaultCover(req.Cover)
 	now := time.Now()
-	id := fmt.Sprintf("j_%d_%d", now.UnixMilli(), rand.Intn(1000))
+	id := idgen.NewID("j")
 
 	journey := &models.Journey{
 		ID:          id,
@@ -70,9 +69,8 @@ func (s *journeyService) assignDefaultFolder(ctx context.Context, userID, journe
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			// 用户没有默认文件夹（首次迁移或异常），自动创建一个
-			now := time.Now()
 			folder = &models.Folder{
-				ID:     fmt.Sprintf("f_%d_%d", now.UnixMilli(), rand.Intn(1000)),
+				ID:     idgen.NewID("f"),
 				UserID: userID,
 				Name:   models.DefaultFolderName,
 			}

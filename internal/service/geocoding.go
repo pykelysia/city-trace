@@ -8,14 +8,14 @@ import (
 
 // GeoLocation 位置信息（对齐 OpenAPI GeoLocation schema）
 type GeoLocation struct {
-	Country  string             `json:"country"`
-	Province string             `json:"province"`
-	City     string             `json:"city"`
-	District string             `json:"district"`
-	Name     string             `json:"name"`
-	Address  string             `json:"address"`
-	Location GeoCoordinate      `json:"location"`
-	AdCode   string             `json:"adCode,omitempty"`
+	Country  string        `json:"country"`
+	Province string        `json:"province"`
+	City     string        `json:"city"`
+	District string        `json:"district"`
+	Name     string        `json:"name"`
+	Address  string        `json:"address"`
+	Location GeoCoordinate `json:"location"`
+	AdCode   string        `json:"adCode,omitempty"`
 }
 
 // GeoCoordinate 经纬度坐标
@@ -26,30 +26,30 @@ type GeoCoordinate struct {
 
 // GeocodingResult 地理编码结果
 type GeocodingResult struct {
-	Location    GeoCoordinate `json:"location"`
-	Address     string        `json:"address"`
-	Province    string        `json:"province"`
-	City        string        `json:"city"`
-	District    string        `json:"district"`
-	AdCode      string        `json:"adCode"`
-	Country     string        `json:"country"`
-	Level       string        `json:"level"`
+	Location GeoCoordinate `json:"location"`
+	Address  string        `json:"address"`
+	Province string        `json:"province"`
+	City     string        `json:"city"`
+	District string        `json:"district"`
+	AdCode   string        `json:"adCode"`
+	Country  string        `json:"country"`
+	Level    string        `json:"level"`
 }
 
 // ReverseGeocodingResult 逆地理编码结果
 type ReverseGeocodingResult struct {
-	Address         string      `json:"address"`
-	FormattedAddress string     `json:"formattedAddress"`
-	Province        string      `json:"province"`
-	City            string      `json:"city"`
-	District        string      `json:"district"`
-	Township        string      `json:"township"`
-	Neighborhood    string      `json:"neighborhood"`
-	Street          string      `json:"street"`
-	AdCode          string      `json:"adCode"`
-	Country         string      `json:"country"`
-	Location        GeoCoordinate `json:"location"`
-	AoiName         string      `json:"aoiName,omitempty"`
+	Address          string        `json:"address"`
+	FormattedAddress string        `json:"formattedAddress"`
+	Province         string        `json:"province"`
+	City             string        `json:"city"`
+	District         string        `json:"district"`
+	Township         string        `json:"township"`
+	Neighborhood     string        `json:"neighborhood"`
+	Street           string        `json:"street"`
+	AdCode           string        `json:"adCode"`
+	Country          string        `json:"country"`
+	Location         GeoCoordinate `json:"location"`
+	AoiName          string        `json:"aoiName,omitempty"`
 }
 
 // DirectionStep 路径规划中的一步
@@ -74,26 +74,26 @@ type DirectionResult struct {
 
 // PlaceSearchResult 地点搜索结果
 type PlaceSearchResult struct {
-	ID          string        `json:"id"`
-	Name        string        `json:"name"`
-	Address     string        `json:"address"`
-	Location    GeoCoordinate `json:"location"`
-	Type        string        `json:"type"`
-	Tel         string        `json:"tel,omitempty"`
-	Distance    string        `json:"distance,omitempty"`
-	Rating      string        `json:"rating,omitempty"`
-	AdCode      string        `json:"adCode"`
-	Province    string        `json:"province"`
-	City        string        `json:"city"`
-	District    string        `json:"district"`
+	ID       string        `json:"id"`
+	Name     string        `json:"name"`
+	Address  string        `json:"address"`
+	Location GeoCoordinate `json:"location"`
+	Type     string        `json:"type"`
+	Tel      string        `json:"tel,omitempty"`
+	Distance string        `json:"distance,omitempty"`
+	Rating   string        `json:"rating,omitempty"`
+	AdCode   string        `json:"adCode"`
+	Province string        `json:"province"`
+	City     string        `json:"city"`
+	District string        `json:"district"`
 }
 
 // PlaceSearchListResponse 地点搜索分页响应
 type PlaceSearchListResponse struct {
-	Total  int                 `json:"total"`
-	Page   int                 `json:"page"`
-	Size   int                 `json:"size"`
-	List   []PlaceSearchResult `json:"list"`
+	Total int                 `json:"total"`
+	Page  int                 `json:"page"`
+	Size  int                 `json:"size"`
+	List  []PlaceSearchResult `json:"list"`
 }
 
 // DistanceResult 距离计算结果

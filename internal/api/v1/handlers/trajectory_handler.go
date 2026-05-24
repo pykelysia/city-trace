@@ -495,5 +495,3 @@ func (h *TrajectoryHandler) ProcessTrajectory(c *gin.Context) {
 
 	response.Success(c, resp)
 }
-
-

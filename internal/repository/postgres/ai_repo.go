@@ -269,4 +269,3 @@ func (r *AIRepository) GetUserTaskCountSince(ctx context.Context, userID string,
 	}
 	return count, nil
 }
-

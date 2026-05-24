@@ -9,10 +9,10 @@ import (
 type Room struct {
 	ID          string
 	Name        string
-	Type        string    // public / private / journey
+	Type        string // public / private / journey
 	CreatorID   string
-	JourneyID   string    // 关联行程 ID（journey 类型房间）
-	Description string    // 房间描述
+	JourneyID   string // 关联行程 ID（journey 类型房间）
+	Description string // 房间描述
 	MaxUsers    int
 	CreatedAt   time.Time
 

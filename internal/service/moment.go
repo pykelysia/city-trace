@@ -22,7 +22,6 @@ type MomentService interface {
 type CreateMomentRequest struct {
 	JourneyID string                `form:"journeyId" binding:"required"`
 	Type      string                `form:"type" binding:"required,oneof=text image audio location markpoint"`
-	Title     string                `form:"title"`
 	Lat       string                `form:"lat" binding:"required"`
 	Lon       string                `form:"lon" binding:"required"`
 	Location  string                `form:"location"`
@@ -32,7 +31,6 @@ type CreateMomentRequest struct {
 
 // UpdateMomentRequest multipart/form-data 更新瞬间请求
 type UpdateMomentRequest struct {
-	Title            string                `form:"title"`
 	Location         string                `form:"location"`
 	Context          string                `form:"context"`
 	Media            *multipart.FileHeader `form:"media"`
@@ -46,7 +44,6 @@ type MomentDetail struct {
 	JourneyID        string               `json:"journeyId"`
 	Time             string               `json:"time"`
 	Type             string               `json:"type"`
-	Title            *string              `json:"title"`
 	Location         MomentLocationOutput `json:"location"`
 	Context          *string              `json:"context"`
 	Media            *string              `json:"media"`
@@ -56,9 +53,9 @@ type MomentDetail struct {
 
 // MomentListResponse 瞬间列表响应
 type MomentListResponse struct {
-	Total int64          `json:"total"`
-	Page  int            `json:"page"`
-	Size  int            `json:"size"`
+	Total int64           `json:"total"`
+	Page  int             `json:"page"`
+	Size  int             `json:"size"`
 	List  []*MomentDetail `json:"list"`
 }
 
@@ -76,7 +73,6 @@ func toMomentDetail(m *models.Moment) *MomentDetail {
 		JourneyID: m.JourneyID,
 		Time:      m.RecordedAt.Format("2006-01-02T15:04:05Z07:00"),
 		Type:      string(m.Type),
-		Title:     m.Title,
 		Context:   m.ContentText,
 		Media:     m.MediaURL,
 	}

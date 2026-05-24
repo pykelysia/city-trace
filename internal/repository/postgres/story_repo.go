@@ -26,20 +26,21 @@ func NewStoryRepository(db *database.DB) *StoryRepository {
 func (r *StoryRepository) CreateStory(ctx context.Context, story *models.GeneratedStory) error {
 	query := `
 		INSERT INTO generated_stories (
-			journey_id, ai_task_id, title, body, hashtags, image_suggestions,
+			id, journey_id, ai_task_id, title, body, hashtags, image_suggestions,
 			style, language, word_count, reading_time_minutes, quality_score, is_published,
 			created_at, updated_at
 		) VALUES (
-			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
-		) RETURNING id`
+			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
+		)`
 
-	err := r.db.QueryRowContext(ctx, query,
+	_, err := r.db.ExecContext(ctx, query,
+		story.ID,
 		story.JourneyID, story.AITaskID, story.Title, story.Body,
 		pq.Array(story.Hashtags), story.ImageSuggestions,
 		story.Style, story.Language, story.WordCount, story.ReadingTimeMin,
 		story.QualityScore, story.IsPublished,
 		story.CreatedAt, story.UpdatedAt,
-	).Scan(&story.ID)
+	)
 	if err != nil {
 		return fmt.Errorf("create story: %w", err)
 	}

@@ -14,8 +14,8 @@ const (
 
 // MomentLocation 瞬间的经纬度和地点名称（API 响应结构）
 type MomentLocation struct {
-	Lat float64 `json:"lat"`
-	Lon float64 `json:"lon"`
+	Lat  float64 `json:"lat"`
+	Lon  float64 `json:"lon"`
 	Name string  `json:"name"`
 }
 
@@ -24,7 +24,6 @@ type Moment struct {
 	ID          string                 `json:"momentId" db:"id"`
 	JourneyID   string                 `json:"journeyId" db:"journey_id"`
 	Type        MomentType             `json:"type" db:"type"`
-	Title       *string                `json:"title,omitempty" db:"title"`
 	RecordedAt  time.Time              `json:"recordedAt" db:"recorded_at"`
 	PoiName     *string                `json:"poiName,omitempty" db:"poi_name"`
 	Latitude    *float64               `json:"lat,omitempty" db:"latitude"`
@@ -40,7 +39,6 @@ type MomentInfo struct {
 	MomentID   string         `json:"momentId"`
 	JourneyID  string         `json:"journeyId"`
 	Type       MomentType     `json:"type"`
-	Title      *string        `json:"title,omitempty"`
 	RecordedAt time.Time      `json:"recordedAt"`
 	Location   MomentLocation `json:"location"`
 	Content    *string        `json:"content,omitempty"`
@@ -51,7 +49,6 @@ type MomentInfo struct {
 type CreateMomentRequest struct {
 	JourneyID string     `form:"journeyId" binding:"required"`
 	Type      MomentType `form:"type" binding:"required,oneof=text image audio location"`
-	Title     string     `form:"title"`
 	Lat       string     `form:"lat"`
 	Lon       string     `form:"lon"`
 	Location  string     `form:"location"`
@@ -60,7 +57,6 @@ type CreateMomentRequest struct {
 
 // UpdateMomentRequest 更新瞬间请求（字段可选）
 type UpdateMomentRequest struct {
-	Title    string `form:"title"`
 	Location string `form:"location"`
 	Context  string `form:"context"`
 }
@@ -94,7 +90,6 @@ func (m *Moment) ToInfo() MomentInfo {
 		MomentID:   m.ID,
 		JourneyID:  m.JourneyID,
 		Type:       m.Type,
-		Title:      m.Title,
 		RecordedAt: m.RecordedAt,
 		Content:    m.ContentText,
 		Media:      m.MediaURL,

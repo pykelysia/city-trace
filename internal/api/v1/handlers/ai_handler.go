@@ -11,8 +11,8 @@ import (
 	"city-trace/internal/api/v1/middleware"
 	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/service"
-	pb "city-trace/proto/generated"
 	"city-trace/pkg/response"
+	pb "city-trace/proto/generated"
 )
 
 // AIHandler AI 服务 HTTP 处理器

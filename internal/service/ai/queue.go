@@ -173,9 +173,9 @@ func (q *TaskQueue) processImageAnalysis(ctx context.Context, msg *TaskMessage) 
 	}
 
 	result := map[string]interface{}{
-		"description":  resp.Description,
-		"refinedTags":  resp.RefinedTags,
-		"ocrContent":   resp.OCRContent,
+		"description": resp.Description,
+		"refinedTags": resp.RefinedTags,
+		"ocrContent":  resp.OCRContent,
 	}
 
 	data, _ := json.Marshal(result)
@@ -218,8 +218,8 @@ func (q *TaskQueue) setTaskStatus(taskID, status string) {
 // failTask 标记任务失败并保存错误信息
 func (q *TaskQueue) failTask(taskID, errMsg string) {
 	q.redis.HSet(context.Background(), StatusKeyPrefix+taskID, map[string]interface{}{
-		"status":  "failed",
-		"error":   errMsg,
+		"status": "failed",
+		"error":  errMsg,
 	})
 	q.redis.Expire(context.Background(), StatusKeyPrefix+taskID, 24*time.Hour)
 }

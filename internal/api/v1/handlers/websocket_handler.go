@@ -27,12 +27,12 @@ type JourneyRepository interface {
 
 // WebSocketHandler WebSocket 连接处理器
 type WebSocketHandler struct {
-	logger       *monitoring.Logger
-	hub          *ws.Hub
-	upgrader     websocket.Upgrader
-	parseToken   middleware.TokenParser
-	roomRepo     RoomRepository
-	journeyRepo  JourneyRepository
+	logger      *monitoring.Logger
+	hub         *ws.Hub
+	upgrader    websocket.Upgrader
+	parseToken  middleware.TokenParser
+	roomRepo    RoomRepository
+	journeyRepo JourneyRepository
 }
 
 // NewWebSocketHandler 创建 WebSocket 处理器

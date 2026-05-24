@@ -12,23 +12,19 @@ const (
 
 // Journey 行程 DB 模型，对齐 init.sql journeys 表
 type Journey struct {
-	ID              string            `json:"journeyId" db:"id"`
-	UserID          string            `json:"-" db:"user_id"`
-	FolderID        *string           `json:"folderId,omitempty" db:"folder_id"`
-	Title           string            `json:"title" db:"title"`
-	Description     *string           `json:"description,omitempty" db:"description"`
-	CoverURL        *string           `json:"cover,omitempty" db:"cover_url"`
-	Status          JourneyStatus     `json:"status" db:"status"`
-	StartTime       *time.Time        `json:"startTime,omitempty" db:"start_time"`
-	EndTime         *time.Time        `json:"endTime,omitempty" db:"end_time"`
-	StartLatitude   *float64          `json:"startLat,omitempty" db:"start_latitude"`
-	StartLongitude  *float64          `json:"startLon,omitempty" db:"start_longitude"`
-	EndLatitude     *float64          `json:"endLat,omitempty" db:"end_latitude"`
-	EndLongitude    *float64          `json:"endLon,omitempty" db:"end_longitude"`
-	RouteLine       *string           `json:"routeLine,omitempty" db:"route_line"`          // WKT 格式 LineString
-	AISummary       map[string]interface{} `json:"aiSummary,omitempty" db:"ai_summary"`     // JSONB
-	CreatedAt       time.Time         `json:"createdAt" db:"created_at"`
-	UpdatedAt       time.Time         `json:"updatedAt" db:"updated_at"`
+	ID          string                 `json:"journeyId" db:"id"`
+	UserID      string                 `json:"-" db:"user_id"`
+	FolderID    *string                `json:"folderId,omitempty" db:"folder_id"`
+	Title       string                 `json:"title" db:"title"`
+	Description *string                `json:"description,omitempty" db:"description"`
+	CoverURL    *string                `json:"cover,omitempty" db:"cover_url"`
+	Status      JourneyStatus          `json:"status" db:"status"`
+	StartTime   *time.Time             `json:"startTime,omitempty" db:"start_time"`
+	EndTime     *time.Time             `json:"endTime,omitempty" db:"end_time"`
+	RouteLine   *string                `json:"routeLine,omitempty" db:"route_line"` // WKT 格式 LineString
+	AISummary   map[string]interface{} `json:"aiSummary,omitempty" db:"ai_summary"` // JSONB
+	CreatedAt   time.Time              `json:"createdAt" db:"created_at"`
+	UpdatedAt   time.Time              `json:"updatedAt" db:"updated_at"`
 }
 
 // JourneyInfo 行程列表/概要信息

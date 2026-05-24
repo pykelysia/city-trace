@@ -11,10 +11,10 @@ import (
 )
 
 const (
-	fileCachePrefix     = "file:"
-	fileCacheTTL        = 24 * time.Hour
-	userFileListPrefix  = "user_files:"
-	userFileListTTL     = 72 * time.Hour
+	fileCachePrefix    = "file:"
+	fileCacheTTL       = 24 * time.Hour
+	userFileListPrefix = "user_files:"
+	userFileListTTL    = 72 * time.Hour
 )
 
 // FileCache 文件元数据缓存

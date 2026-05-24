@@ -13,8 +13,7 @@ import (
 	"city-trace/internal/infrastructure/storage"
 	"city-trace/internal/repository/redis"
 	"city-trace/pkg/config"
-
-	"math/rand"
+	"city-trace/pkg/idgen"
 )
 
 // AllowedImageExts 允许的图片扩展名
@@ -66,10 +65,9 @@ func allowedExts(fileType string) map[string]bool {
 	}
 }
 
-// generateFileID 生成文件 ID: f_{timestamp}_{random}
+// generateFileID 生成文件 ID
 func generateFileID() string {
-	now := time.Now()
-	return fmt.Sprintf("f_%d_%d", now.UnixMilli(), rand.Intn(10000))
+	return idgen.NewID("f")
 }
 
 // generateStoragePath 生成存储路径: files/{userID}/{type}/{year}/{month}/{day}/{fileID}{ext}
@@ -129,12 +127,12 @@ func (s *storageService) Upload(ctx context.Context, userID string, fileHeader *
 	}
 
 	record := &models.FileRecord{
-		ID:       fileID,
-		UserID:   userID,
-		FileType: fileType,
-		URL:      s.generatePublicURL(key),
-		Size:     fileHeader.Size,
-		MimeType: ext,
+		ID:        fileID,
+		UserID:    userID,
+		FileType:  fileType,
+		URL:       s.generatePublicURL(key),
+		Size:      fileHeader.Size,
+		MimeType:  ext,
 		CreatedAt: time.Now(),
 	}
 

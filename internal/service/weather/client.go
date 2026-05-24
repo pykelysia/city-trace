@@ -49,13 +49,13 @@ func NewClient(cfg *config.WeatherConfig) *Client {
 
 // owCurrentResponse OpenWeather Current Weather API 响应
 type owCurrentResponse struct {
-	Coord      owCoord     `json:"coord"`
-	Weather    []owWeather `json:"weather"`
-	Main       owMain      `json:"main"`
-	Wind       owWind      `json:"wind"`
-	Name       string      `json:"name"`
-	Cod        int         `json:"cod"`
-	Message    string      `json:"message,omitempty"`
+	Coord   owCoord     `json:"coord"`
+	Weather []owWeather `json:"weather"`
+	Main    owMain      `json:"main"`
+	Wind    owWind      `json:"wind"`
+	Name    string      `json:"name"`
+	Cod     int         `json:"cod"`
+	Message string      `json:"message,omitempty"`
 }
 
 type owCoord struct {
@@ -152,7 +152,7 @@ func (c *Client) GetWeatherByCity(ctx context.Context, city string) (*service.We
 
 // degreesToDirection 将风向度数转为 16 方位文字
 func degreesToDirection(deg float64) string {
-	index := int((deg + 11.25) / 22.5) % 16
+	index := int((deg+11.25)/22.5) % 16
 	if index < 0 {
 		index = 0
 	}

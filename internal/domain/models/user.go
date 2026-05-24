@@ -11,6 +11,8 @@ type User struct {
 	Username     string    `json:"username" db:"username"`
 	PasswordHash string    `json:"-" db:"password_hash"`
 	AvatarURL    *string   `json:"avatar,omitempty" db:"avatar_url"`
+	CoverURL     *string   `json:"coverUrl,omitempty" db:"cover_url"`
+	Signature    *string   `json:"signature,omitempty" db:"signature"`
 	CreatedAt    time.Time `json:"createdAt" db:"created_at"`
 	UpdatedAt    time.Time `json:"updatedAt" db:"updated_at"`
 }

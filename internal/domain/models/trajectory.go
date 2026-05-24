@@ -21,7 +21,7 @@ const (
 type TrajectoryStatus string
 
 const (
-	TrajectoryRaw       TrajectoryStatus = "raw"
+	TrajectoryRaw        TrajectoryStatus = "raw"
 	TrajectoryProcessing TrajectoryStatus = "processing"
 	TrajectoryProcessed  TrajectoryStatus = "processed"
 	TrajectoryCompleted  TrajectoryStatus = "completed"
@@ -30,21 +30,21 @@ const (
 
 // Trajectory 轨迹主表模型，对齐 init.sql trajectories 表
 type Trajectory struct {
-	ID              string             `json:"id" db:"id"`
-	UserID          string             `json:"userId" db:"user_id"`
-	JourneyID       *string            `json:"journeyId,omitempty" db:"journey_id"`
-	Title           string             `json:"title" db:"title"`
-	Description     *string            `json:"description,omitempty" db:"description"`
-	StartTime       time.Time          `json:"startTime" db:"start_time"`
-	EndTime         *time.Time         `json:"endTime,omitempty" db:"end_time"`
-	DistanceKm      *float64           `json:"distanceKm,omitempty" db:"distance_km"`
-	DurationMinutes *int               `json:"durationMinutes,omitempty" db:"duration_minutes"`
-	Status          TrajectoryStatus   `json:"status" db:"status"`
-	SportType       SportType          `json:"sportType" db:"sport_type"`
-	IsBackground    bool               `json:"isBackground" db:"is_background"`
-	DeviceInfo      *json.RawMessage   `json:"deviceInfo,omitempty" db:"device_info"`
-	CreatedAt       time.Time          `json:"createdAt" db:"created_at"`
-	UpdatedAt       time.Time          `json:"updatedAt" db:"updated_at"`
+	ID              string           `json:"id" db:"id"`
+	UserID          string           `json:"userId" db:"user_id"`
+	JourneyID       *string          `json:"journeyId,omitempty" db:"journey_id"`
+	Title           string           `json:"title" db:"title"`
+	Description     *string          `json:"description,omitempty" db:"description"`
+	StartTime       time.Time        `json:"startTime" db:"start_time"`
+	EndTime         *time.Time       `json:"endTime,omitempty" db:"end_time"`
+	DistanceKm      *float64         `json:"distanceKm,omitempty" db:"distance_km"`
+	DurationMinutes *int             `json:"durationMinutes,omitempty" db:"duration_minutes"`
+	Status          TrajectoryStatus `json:"status" db:"status"`
+	SportType       SportType        `json:"sportType" db:"sport_type"`
+	IsBackground    bool             `json:"isBackground" db:"is_background"`
+	DeviceInfo      *json.RawMessage `json:"deviceInfo,omitempty" db:"device_info"`
+	CreatedAt       time.Time        `json:"createdAt" db:"created_at"`
+	UpdatedAt       time.Time        `json:"updatedAt" db:"updated_at"`
 }
 
 // TrajectoryPoint 轨迹点模型，对齐 init.sql trajectory_points 表
@@ -65,12 +65,12 @@ type TrajectoryPoint struct {
 
 // TrajectoryStats 轨迹统计结果
 type TrajectoryStats struct {
-	TotalDistance   float64 `json:"totalDistance"`
-	TotalDuration   float64 `json:"totalDuration"`
-	AvgSpeed        float64 `json:"avgSpeed"`
-	MaxSpeed        float64 `json:"maxSpeed"`
-	TotalPoints     int     `json:"totalPoints"`
-	StopCount       int     `json:"stopCount"`
+	TotalDistance float64 `json:"totalDistance"`
+	TotalDuration float64 `json:"totalDuration"`
+	AvgSpeed      float64 `json:"avgSpeed"`
+	MaxSpeed      float64 `json:"maxSpeed"`
+	TotalPoints   int     `json:"totalPoints"`
+	StopCount     int     `json:"stopCount"`
 }
 
 // ===== Request / Response DTOs =====
