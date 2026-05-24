@@ -2,7 +2,9 @@ package postgres
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -131,23 +133,15 @@ func (r *PostRepository) Update(ctx context.Context, p *models.Post) error {
 		tags = p.Tags
 	}
 
-	result, err := r.db.ExecContext(ctx, query,
-		p.Title, p.Caption, p.City, pq.Array(tags), p.ID, p.UserID)
+	err := r.db.QueryRowContext(ctx, query,
+		p.Title, p.Caption, p.City, pq.Array(tags), p.ID, p.UserID,
+	).Scan(&p.UpdatedAt)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return fmt.Errorf("post not found: %s", p.ID)
+		}
 		return fmt.Errorf("update post: %w", err)
 	}
-
-	rowsAffected, err := result.RowsAffected()
-	if err != nil {
-		return fmt.Errorf("get rows affected: %w", err)
-	}
-	if rowsAffected == 0 {
-		return fmt.Errorf("post not found: %s", p.ID)
-	}
-
-	// re-read updated_at
-	_ = r.db.GetContext(ctx, &p.UpdatedAt,
-		"SELECT updated_at FROM posts WHERE id = $1", p.ID)
 
 	return nil
 }
