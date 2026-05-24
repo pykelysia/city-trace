@@ -5,13 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
-	"math/rand"
 	"time"
 
 	"city-trace/internal/domain/models"
 	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
 	"city-trace/internal/service/journey"
+	"city-trace/pkg/idgen"
 	"city-trace/pkg/response"
 )
 
@@ -33,7 +33,7 @@ func NewTrajectoryService(logger *monitoring.Logger, trajectoryRepo *postgres.Tr
 // Create 创建新轨迹
 func (s *trajectoryService) Create(ctx context.Context, userID string, req *models.CreateTrajectoryRequest) (*models.Trajectory, error) {
 	now := time.Now()
-	id := fmt.Sprintf("tr_%d_%d", now.UnixMilli(), rand.Intn(1000))
+	id := idgen.NewID("tr")
 
 	var deviceInfo *json.RawMessage
 	if req.DeviceInfo != nil {
@@ -250,7 +250,7 @@ func (s *trajectoryService) AddPoint(ctx context.Context, userID, trajectoryID s
 
 	now := time.Now()
 	p := models.TrajectoryPoint{
-		ID:           fmt.Sprintf("tp_%d_%d", now.UnixMilli(), rand.Intn(1000)),
+		ID:           idgen.NewID("tp"),
 		TrajectoryID: trajectoryID,
 		Latitude:     point.Latitude,
 		Longitude:    point.Longitude,

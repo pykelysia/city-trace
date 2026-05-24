@@ -2,13 +2,12 @@ package service
 
 import (
 	"context"
-	"fmt"
-	"math/rand"
 	"time"
 
 	"city-trace/internal/domain/models"
 	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
+	"city-trace/pkg/idgen"
 	"city-trace/pkg/response"
 )
 
@@ -212,7 +211,7 @@ func (s *storyService) CreateStory(ctx context.Context, userID, journeyID, title
 	}
 
 	now := time.Now()
-	id := fmt.Sprintf("s_%d_%d", now.UnixMilli(), rand.Intn(1000))
+	id := idgen.NewID("s")
 	if style == "" {
 		style = "narrative"
 	}

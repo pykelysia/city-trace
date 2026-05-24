@@ -4,13 +4,11 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
-	"math/rand"
-	"time"
 
 	"city-trace/internal/domain/models"
 	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
+	"city-trace/pkg/idgen"
 	"city-trace/pkg/response"
 )
 
@@ -47,8 +45,7 @@ func (s *folderService) Create(ctx context.Context, userID string, req *CreateFo
 		return nil, &ServiceError{Code: response.ErrDatabase, Message: "Database error.", Err: err}
 	}
 
-	now := time.Now()
-	id := fmt.Sprintf("f_%d_%d", now.UnixMilli(), rand.Intn(1000))
+	id := idgen.NewID("f")
 
 	folder := &models.Folder{
 		ID:          id,

@@ -19,12 +19,12 @@ func NewMomentRepository(db *database.DB) *MomentRepository {
 
 // Create 创建瞬间
 func (r *MomentRepository) Create(ctx context.Context, m *models.Moment) error {
-	query := `INSERT INTO moments (id, journey_id, type, title, recorded_at, poi_name, latitude, longitude, content_text, media_url, ai_analysis)
-	          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+	query := `INSERT INTO moments (id, journey_id, type, recorded_at, poi_name, location, content_text, media_url, ai_analysis)
+	          VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($7, $6), 4326), $8, $9, $10)
 	          RETURNING created_at`
 	err := r.db.QueryRowContext(ctx, query,
-		m.ID, m.JourneyID, m.Type, m.Title, m.RecordedAt,
-		m.PoiName, m.Latitude, m.Longitude,
+		m.ID, m.JourneyID, m.Type, m.RecordedAt,
+		m.PoiName, m.Longitude, m.Latitude,
 		m.ContentText, m.MediaURL, m.AIAnalysis,
 	).Scan(&m.CreatedAt)
 	if err != nil {
@@ -36,7 +36,10 @@ func (r *MomentRepository) Create(ctx context.Context, m *models.Moment) error {
 // GetByID 按 ID 查询瞬间
 func (r *MomentRepository) GetByID(ctx context.Context, id string) (*models.Moment, error) {
 	var m models.Moment
-	err := r.db.GetContext(ctx, &m, "SELECT * FROM moments WHERE id = $1", id)
+	err := r.db.GetContext(ctx, &m, `SELECT id, journey_id, type, recorded_at, poi_name,
+	       ST_X(location) AS latitude, ST_Y(location) AS longitude,
+	       content_text, media_url, ai_analysis, created_at
+	       FROM moments WHERE id = $1`, id)
 	if err != nil {
 		return nil, fmt.Errorf("get moment by id: %w", err)
 	}
@@ -47,7 +50,10 @@ func (r *MomentRepository) GetByID(ctx context.Context, id string) (*models.Mome
 func (r *MomentRepository) GetByJourneyID(ctx context.Context, journeyID string) ([]models.Moment, error) {
 	var moments []models.Moment
 	err := r.db.SelectContext(ctx, &moments,
-		"SELECT * FROM moments WHERE journey_id = $1 ORDER BY created_at ASC", journeyID)
+		`SELECT id, journey_id, type, recorded_at, poi_name,
+		 ST_X(location) AS latitude, ST_Y(location) AS longitude,
+		 content_text, media_url, ai_analysis, created_at
+		 FROM moments WHERE journey_id = $1 ORDER BY created_at ASC`, journeyID)
 	if err != nil {
 		return nil, fmt.Errorf("get moments by journey id: %w", err)
 	}
@@ -57,11 +63,11 @@ func (r *MomentRepository) GetByJourneyID(ctx context.Context, journeyID string)
 // Update 更新瞬间字段
 func (r *MomentRepository) Update(ctx context.Context, m *models.Moment) error {
 	query := `UPDATE moments SET
-	              title = $1, poi_name = $2, content_text = $3,
-	              media_url = $4, ai_analysis = $5
-	          WHERE id = $6`
+	              poi_name = $1, content_text = $2,
+	              media_url = $3, ai_analysis = $4
+	          WHERE id = $5`
 	_, err := r.db.ExecContext(ctx, query,
-		m.Title, m.PoiName, m.ContentText,
+		m.PoiName, m.ContentText,
 		m.MediaURL, m.AIAnalysis, m.ID)
 	if err != nil {
 		return fmt.Errorf("update moment: %w", err)

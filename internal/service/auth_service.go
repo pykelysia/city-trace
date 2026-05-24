@@ -18,7 +18,8 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
-	"math/rand"
+
+	"city-trace/pkg/idgen"
 )
 
 // authService 实现 AuthService 接口
@@ -83,9 +84,8 @@ func (s *authService) Register(ctx context.Context, req *models.RegisterRequest)
 	}
 
 	// 为新用户创建默认文件夹（对用户不可见）
-	now := time.Now()
 	defaultFolder := &models.Folder{
-		ID:     fmt.Sprintf("f_%d_%d", now.UnixMilli(), rand.Intn(1000)),
+		ID:     idgen.NewID("f"),
 		UserID: user.ID,
 		Name:   models.DefaultFolderName,
 	}

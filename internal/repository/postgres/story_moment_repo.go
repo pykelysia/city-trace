@@ -19,11 +19,11 @@ func NewStoryMomentRepository(db *database.DB) *StoryMomentRepository {
 
 // Create 创建游记-瞬间关联
 func (r *StoryMomentRepository) Create(ctx context.Context, sm *models.StoryMoment) error {
-	query := `INSERT INTO story_moments (story_id, moment_id, position, is_featured, usage_type)
-	          VALUES ($1, $2, $3, $4, $5)
+	query := `INSERT INTO story_moments (id, story_id, moment_id, position, is_featured, usage_type)
+	          VALUES ($1, $2, $3, $4, $5, $6)
 	          RETURNING created_at`
 	err := r.db.QueryRowContext(ctx, query,
-		sm.StoryID, sm.MomentID, sm.Position, sm.IsFeatured, sm.UsageType,
+		sm.ID, sm.StoryID, sm.MomentID, sm.Position, sm.IsFeatured, sm.UsageType,
 	).Scan(&sm.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("create story moment: %w", err)
@@ -92,10 +92,10 @@ func (r *StoryMomentRepository) UpdatePosition(ctx context.Context, storyID, mom
 // CreateStoryMoment 创建游记-瞬间关联
 func (r *StoryMomentRepository) CreateStoryMoment(ctx context.Context, sm *models.StoryMoment) error {
 	query := `
-		INSERT INTO story_moments (story_id, moment_id, position, is_featured, usage_type, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6)`
+		INSERT INTO story_moments (id, story_id, moment_id, position, is_featured, usage_type, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)`
 	_, err := r.db.ExecContext(ctx, query,
-		sm.StoryID, sm.MomentID, sm.Position, sm.IsFeatured, sm.UsageType, sm.CreatedAt)
+		sm.ID, sm.StoryID, sm.MomentID, sm.Position, sm.IsFeatured, sm.UsageType, sm.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("create story moment: %w", err)
 	}
@@ -115,8 +115,8 @@ func (r *StoryMomentRepository) BatchCreateStoryMoments(ctx context.Context, sms
 	defer tx.Rollback()
 
 	query := `
-		INSERT INTO story_moments (story_id, moment_id, position, is_featured, usage_type, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6)`
+		INSERT INTO story_moments (id, story_id, moment_id, position, is_featured, usage_type, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)`
 
 	stmt, err := tx.PreparexContext(ctx, query)
 	if err != nil {
@@ -126,7 +126,7 @@ func (r *StoryMomentRepository) BatchCreateStoryMoments(ctx context.Context, sms
 
 	for _, sm := range sms {
 		_, err := stmt.ExecContext(ctx,
-			sm.StoryID, sm.MomentID, sm.Position, sm.IsFeatured, sm.UsageType, sm.CreatedAt)
+			sm.ID, sm.StoryID, sm.MomentID, sm.Position, sm.IsFeatured, sm.UsageType, sm.CreatedAt)
 		if err != nil {
 			return fmt.Errorf("batch insert story moment: %w", err)
 		}
@@ -141,7 +141,9 @@ func (r *StoryMomentRepository) BatchCreateStoryMoments(ctx context.Context, sms
 // GetStoryMoments 获取游记关联的瞬间列表（含瞬间详情）
 func (r *StoryMomentRepository) GetStoryMoments(ctx context.Context, storyID string) ([]*models.Moment, error) {
 	query := `
-		SELECT m.*
+		SELECT m.id, m.journey_id, m.type, m.recorded_at, m.poi_name,
+		       ST_X(m.location) AS latitude, ST_Y(m.location) AS longitude,
+		       m.content_text, m.media_url, m.ai_analysis, m.created_at
 		FROM moments m
 		INNER JOIN story_moments sm ON m.id = sm.moment_id
 		WHERE sm.story_id = $1
@@ -158,7 +160,9 @@ func (r *StoryMomentRepository) GetStoryMoments(ctx context.Context, storyID str
 // GetFeaturedMoments 获取游记的特色瞬间
 func (r *StoryMomentRepository) GetFeaturedMoments(ctx context.Context, storyID string) ([]*models.Moment, error) {
 	query := `
-		SELECT m.*
+		SELECT m.id, m.journey_id, m.type, m.recorded_at, m.poi_name,
+		       ST_X(m.location) AS latitude, ST_Y(m.location) AS longitude,
+		       m.content_text, m.media_url, m.ai_analysis, m.created_at
 		FROM moments m
 		INNER JOIN story_moments sm ON m.id = sm.moment_id
 		WHERE sm.story_id = $1 AND sm.is_featured = TRUE

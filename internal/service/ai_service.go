@@ -3,8 +3,6 @@ package service
 import (
 	"context"
 	"encoding/json"
-	"fmt"
-	"math/rand"
 	"strings"
 	"time"
 
@@ -14,6 +12,7 @@ import (
 	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
 	ai "city-trace/internal/service/ai"
+	"city-trace/pkg/idgen"
 	pb "city-trace/proto/generated"
 	"city-trace/pkg/response"
 )
@@ -88,7 +87,7 @@ func (s *aiService) createAnalysisTask(ctx context.Context, userID, momentID str
 
 	// 创建数据库任务记录
 	now := time.Now()
-	taskID := fmt.Sprintf("ai_%d_%d", now.UnixMilli(), rand.Intn(1000))
+	taskID := idgen.NewID("ai")
 	task := &models.AITask{
 		ID:         taskID,
 		UserID:     userID,
@@ -193,7 +192,7 @@ func (s *aiService) GenerateNote(ctx context.Context, userID, journeyID, style, 
 	// 保存游记到数据库
 	now := time.Now()
 	bodyLen := len([]rune(aiResp.Body))
-	storyID := fmt.Sprintf("story_%d_%d", now.UnixMilli(), rand.Intn(1000))
+	storyID := idgen.NewID("story")
 
 	story := &models.Story{
 		ID:                 storyID,
@@ -306,7 +305,7 @@ func (s *aiService) GenerateNoteStream(ctx context.Context, userID, journeyID, s
 		if title != "" && body != "" {
 			now := time.Now()
 			bodyLen := len([]rune(body))
-			storyID := fmt.Sprintf("story_%d_%d", now.UnixMilli(), rand.Intn(1000))
+			storyID := idgen.NewID("story")
 			story := &models.Story{
 				ID:                 storyID,
 				JourneyID:          journeyID,
@@ -467,7 +466,7 @@ func (s *aiService) CreateTask(ctx context.Context, userID string, req *CreateTa
 	// 没有 momentID 时直接创建任务记录
 	reqJSON, _ := json.Marshal(req)
 	now := time.Now()
-	taskID := fmt.Sprintf("ai_%d_%d", now.UnixMilli(), rand.Intn(1000))
+	taskID := idgen.NewID("ai")
 	var journeyID *string
 	if req.JourneyID != "" {
 		journeyID = &req.JourneyID

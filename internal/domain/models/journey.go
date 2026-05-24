@@ -21,10 +21,6 @@ type Journey struct {
 	Status          JourneyStatus     `json:"status" db:"status"`
 	StartTime       *time.Time        `json:"startTime,omitempty" db:"start_time"`
 	EndTime         *time.Time        `json:"endTime,omitempty" db:"end_time"`
-	StartLatitude   *float64          `json:"startLat,omitempty" db:"start_latitude"`
-	StartLongitude  *float64          `json:"startLon,omitempty" db:"start_longitude"`
-	EndLatitude     *float64          `json:"endLat,omitempty" db:"end_latitude"`
-	EndLongitude    *float64          `json:"endLon,omitempty" db:"end_longitude"`
 	RouteLine       *string           `json:"routeLine,omitempty" db:"route_line"`          // WKT 格式 LineString
 	AISummary       map[string]interface{} `json:"aiSummary,omitempty" db:"ai_summary"`     // JSONB
 	CreatedAt       time.Time         `json:"createdAt" db:"created_at"`

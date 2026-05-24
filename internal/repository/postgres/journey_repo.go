@@ -37,7 +37,11 @@ func (r *JourneyRepository) Create(ctx context.Context, j *models.Journey) error
 // GetByID 按 ID 查询行程
 func (r *JourneyRepository) GetByID(ctx context.Context, id string) (*models.Journey, error) {
 	var j models.Journey
-	err := r.db.GetContext(ctx, &j, "SELECT * FROM journeys WHERE id = $1", id)
+	err := r.db.GetContext(ctx, &j, `SELECT id, user_id, folder_id, title, description, cover_url, status,
+	       start_time, end_time,
+	       ST_AsText(route_line) AS route_line,
+	       ai_summary, created_at, updated_at
+	       FROM journeys WHERE id = $1`, id)
 	if err != nil {
 		return nil, fmt.Errorf("get journey by id: %w", err)
 	}
@@ -160,8 +164,11 @@ func (r *JourneyRepository) HasOngoingJourney(ctx context.Context, userID string
 // GetActiveByUserID 获取用户进行中的行程
 func (r *JourneyRepository) GetActiveByUserID(ctx context.Context, userID string) (*models.Journey, error) {
 	var j models.Journey
-	err := r.db.GetContext(ctx, &j,
-		"SELECT * FROM journeys WHERE user_id = $1 AND status = 'ongoing' ORDER BY created_at DESC LIMIT 1", userID)
+	err := r.db.GetContext(ctx, &j, `SELECT id, user_id, folder_id, title, description, cover_url, status,
+	       start_time, end_time,
+	       ST_AsText(route_line) AS route_line,
+	       ai_summary, created_at, updated_at
+	       FROM journeys WHERE user_id = $1 AND status = 'ongoing' ORDER BY created_at DESC LIMIT 1`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("get active journey: %w", err)
 	}

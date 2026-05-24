@@ -2,8 +2,6 @@ package service
 
 import (
 	"context"
-	"fmt"
-	"math/rand"
 	"strconv"
 	"strings"
 	"time"
@@ -11,6 +9,7 @@ import (
 	"city-trace/internal/domain/models"
 	"city-trace/internal/infrastructure/monitoring"
 	"city-trace/internal/repository/postgres"
+	"city-trace/pkg/idgen"
 	"city-trace/pkg/response"
 )
 
@@ -102,13 +101,7 @@ func (s *momentService) Create(ctx context.Context, userID string, req *CreateMo
 
 	// 生成业务主键
 	now := time.Now()
-	id := fmt.Sprintf("m_%d_%d", now.UnixMilli(), rand.Intn(1000))
-
-	// 构建 Title（可为空）
-	var title *string
-	if req.Title != "" {
-		title = &req.Title
-	}
+	id := idgen.NewID("m")
 
 	// 默认为 jsonb '{}'
 	aiAnalysis := make(map[string]interface{})
@@ -117,7 +110,6 @@ func (s *momentService) Create(ctx context.Context, userID string, req *CreateMo
 		ID:          id,
 		JourneyID:   req.JourneyID,
 		Type:        models.MomentType(momentType),
-		Title:       title,
 		RecordedAt:  now,
 		PoiName:     poiName,
 		Latitude:    latF,
@@ -213,9 +205,6 @@ func (s *momentService) Update(ctx context.Context, userID, momentID string, req
 	}
 
 	// 更新字段（仅当表单中有值）
-	if req.Title != "" {
-		moment.Title = &req.Title
-	}
 	if req.Location != "" {
 		moment.PoiName = &req.Location
 	}
